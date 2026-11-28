@@ -182,6 +182,40 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
  .views button.on{background:var(--tom);color:#fff}
  header.band{padding-bottom:clamp(56px,8vw,80px)}
 }
+/* ---- compact header + one-screen Bake Day ---- */
+header.band,body.make header.band{padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 14px}
+header h1{font-size:clamp(22px,3vw,34px)}
+.logo{width:clamp(40px,5vw,60px)}
+.brandrow{flex-wrap:nowrap;gap:12px}
+.tb{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.views{margin-top:12px}
+header.band::after{height:4px}
+.wrap,.kv{margin-top:16px}
+#vMake.band{padding-top:12px;padding-bottom:16px}
+.mk{margin-bottom:8px;font-size:13px}.mk .link{min-height:32px;margin:0;font-size:14px}
+.now{padding:14px 18px;margin-bottom:12px;border-radius:16px}
+.now h3{font-size:clamp(20px,3vw,30px);margin:6px 0 2px}
+.now .cd{font-size:clamp(28px,5vw,44px);margin:4px 0}
+.now .acts{margin-top:10px}.now .acts .btn{min-height:40px;padding:8px 14px}
+.now .nx{margin-top:10px;padding-top:8px;font-size:14px}
+.now .pbar{margin-top:10px}
+@media(max-width:900px){.views{margin-top:0}.mk .link{display:none}header.band,body.make header.band{padding-bottom:12px}}
+@media(max-width:600px){
+ .sc{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px}
+ .dgw{padding:4px}
+ .sc h3{font-size:17px;margin:0 0 4px}.sc p{font-size:15px;line-height:1.45;margin-bottom:8px}
+ .prog{margin-bottom:6px}.when{font-size:13px}.when b{font-size:17px}
+ .sc .acts{margin-top:8px}.sc .acts .btn,.tmr .btn{min-height:40px;padding:8px 14px}
+ .sc .link#showAll{display:none}
+ #deck{min-height:0}
+ .deckw{gap:8px}.nav{width:46px;height:46px;font-size:26px}
+ .allbar{margin:10px 0}
+}
+@media(max-width:420px){.sc{grid-template-columns:64px minmax(0,1fr)}.dgw{max-width:none}}
+/* no explanatory paragraphs: the UI speaks for itself */
+.hint,.kwel,.foot,.kfrom,.src{display:none!important}
+.now{cursor:pointer}
+@media(max-width:900px){.mk{display:none}}
 </style>
 </head>
 <body>
@@ -197,7 +231,6 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
   <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
   <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
   <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizza dough planner</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
-  <p>Set up your kitchen once. Then plan each batch and follow Bake Day step by step, working back from when you want to eat. Neapolitan mode follows the AVPN rules from Naples.</p>
   <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button></nav>
 </header>
 
@@ -205,7 +238,7 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
   <div class="kwel" id="kWelcome"><b>Set up your kitchen once.</b> These settings rarely change. Every batch in Dough Plan starts from them, and you can still change room temp for a single batch.</div>
   <div class="kgrid">
     <section class="panel"><h2 class="kh">🔥 Ovens</h2>
-      <fieldset><legend>Ovens I own <small>tap all that apply</small></legend><div class="chips" id="kOvens"></div></fieldset>
+      <fieldset><legend>Ovens I own</legend><div class="chips" id="kOvens"></div></fieldset>
       <fieldset><legend>Default oven &amp; preheat time</legend><div id="kPre"></div><p class="hint">Bake Day uses the preheat time for your preheat alert.</p></fieldset>
     </section>
     <section class="panel"><h2 class="kh">🌡️ Environment</h2>
@@ -223,7 +256,7 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
       <fieldset><legend>Launch dusting</legend><div class="chips" id="kDust"></div></fieldset>
     </section>
     <section class="panel"><h2 class="kh">🧺 Pantry</h2>
-      <fieldset><legend>Flours I keep <small>shown in Dough Plan</small></legend><div class="chips" id="kFlours"></div></fieldset>
+      <fieldset><legend>Flours I keep</legend><div class="chips" id="kFlours"></div></fieldset>
       <fieldset><legend>Yeast</legend><div class="chips" id="kYeast"></div></fieldset>
       <fieldset><label class="lab" for="kSalt">Salt</label><select id="kSalt" data-k="salt"></select></fieldset>
       <fieldset><label class="lab" for="kWater">Water</label><select id="kWater" data-k="water"></select></fieldset>
@@ -268,8 +301,6 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
 <section class="band tl view" id="vMake" hidden>
   <div class="mk"><button type="button" class="link" data-v="plan">← Back to Dough Plan</button><span id="mkSum"></span></div>
   <div class="now" id="now" aria-live="polite"></div>
-  <h2>Step by step</h2>
-  <p>Tap the right side of a card (or swipe left) for the next step, the left side to go back, the middle to see every step. Tick each step off as you go.</p>
   <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
   <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button></div>
   <div class="all" id="all"></div>
@@ -470,7 +501,7 @@ function calc(){
   t+=KD.min*M;
   add(t,{k:'bk',dg:'cover',title:'First rise (bulk)',min:Math.round(bulkH*60),amts:[],body:`Shape the dough into a smooth mass, cover it with a damp cloth or lid and leave it at room temp (${S.room}°C).`,src:st.avpn?'AVPN: rest covered with a damp cloth':''});
   t+=bulkH*36e5;
-  add(t,{k:'dv',dg:'divide',title:'Divide & ball',amts:[[`× ${S.count} balls`,ballW,aBall]],tool:'ball',body:'Weigh and divide the dough, then fold the edges under to make tight, smooth balls with no seams on top. Put them in a lightly oiled, lidded tray.',src:st.avpn?'AVPN: 200 g ball → 22–24 cm; 280 g → 28–35 cm':''});
+  add(t,{k:'dv',dg:'divide',title:'Divide & ball',amts:[[`× ${S.count} balls`,ballW,aBall]],tool:'ball',body:'Divide, then tuck the edges under into tight, smooth balls. Into a lightly oiled, lidded tray.',src:st.avpn?'AVPN: 200 g ball → 22–24 cm; 280 g → 28–35 cm':''});
   if(cold){
     const fh=Math.max(B-temper*36e5-t,36e5);
     add(t+5*M,{k:'fr',dg:'fridge',title:'Into the fridge',min:Math.round(fh/M),amts:[],body:`Cover tightly and refrigerate at ${S.fridge}°C. The cold slows the yeast and builds flavour.`});
@@ -516,7 +547,7 @@ function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre'
     <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}<p>${esc(e.body)}</p>
     ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${g(a[1])} g</b>${esc(a[0])}${a[2]?`<i>AVPN default: ${esc(a[2])}</i>`:''}</span>`).join('')}</div>`:''}
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
-    ${e.tool==='ball'?`<div class="tool"><label>Your dough actually weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
+    ${e.tool==='ball'?`<div class="tool"><label>Dough weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
     ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
     <div class="acts"><button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div>
     <button type="button" class="link" id="showAll">See all steps</button>
@@ -531,7 +562,7 @@ function deck(dir){
 const go=i=>{if(i<0||i>=EV.length||i===cur)return;const d=i>cur?1:-1;cur=i;deck(d)};
 function tools(){
   const d=$('dilY');if(d){const y=Number(d.value)||1,sol=C.yeast/y*100;$('dilO').textContent=`Then use ${g(sol)} g of that yeasty water, and cut the plain water to ${g(C.fW-sol)} g.`}
-  const a=$('actW');if(a){const v=Number(a.value);$('actO').textContent=v>0?`Each ball: ${g(v/C.count)} g (target ${C.ballW} g).`:`Weigh the whole dough, then divide by ${C.count}.`}
+  const a=$('actW');if(a){const v=Number(a.value);$('actO').textContent=v>0?`Each ball: ${g(v/C.count)} g (target ${C.ballW} g).`:''}
 }
 
 /* ---------- timers ---------- */
@@ -609,12 +640,12 @@ function nowPanel(){
   if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate this bake below so you can repeat (or fix) it next time.</p>`}
   else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${rel(e.t-n)}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
   else{const late=n-e.t>15*6e4;const nx=EV.slice(i+1).find(x=>!isDone(x.k));
-    h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
-    <div class="acts"><button type="button" class="btn" data-done="${e.k}">Mark done ✓</button><button type="button" class="btn ghost" data-open="${i}">Open step</button></div>
+    $('now').dataset.open=i;h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
     ${nx?`<div class="nx">Then: <b>${esc(nx.title)}</b> at ${fT(nx.t)} ${nx.t>n?'('+rel(nx.t-n)+')':''}</div>`:''}`}
   const ts=$('tabStart');ts.className=e&&e.t<=n?'live':'';ts.textContent=!e?'✓ done':e.t<=n?'● Now':(e.t-n<864e5?'':fD(e.t).split(' ')[0]+' ')+fT(e.t);
   h+=`<div class="pbar"><i style="width:${pct}%"></i></div>`;
   const sig=h.replace(/<div class="cd">.*?<\/div>/,'');
+  if(!e||e.t>n)delete $('now').dataset.open;
   if(sig!==nowSig||!e||e.t>n){$('now').innerHTML=h;nowSig=sig}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b){const k=b.dataset.done,on=!isDone(k);setDone(k,on);
