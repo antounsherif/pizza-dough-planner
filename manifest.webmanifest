@@ -1,6 +1,6 @@
 {
-  "name": "Pizza Dough Planner",
-  "short_name": "Pizza",
+  "name": "Pizzeria da Antoun",
+  "short_name": "Da Antoun",
   "description": "Ooni & Gozney pizza dough calculator with AVPN defaults and step-by-step cards.",
   "start_url": "./",
   "scope": "./",

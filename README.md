@@ -1,4 +1,4 @@
-# Pizza Dough Planner
+# Pizzeria da Antoun
 
 Ooni & Gozney pizza dough calculator with AVPN defaults, illustrated step cards and timers. Installable on iPhone as a home screen app.
 
