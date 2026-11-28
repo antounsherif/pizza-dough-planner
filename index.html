@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0807">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pizza">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Pizza Dough Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, confident pizzeria-bench tool; exact numbers, no fluff
+   IDEA: the order ticket and recipe cards pinned above a pizzaiolo's bench
+   PICTURE: live dough ticket + illustrated step cards with timers
+   COLOUR and TYPE: tomato red band, flour-white cards, basil accent; Alfa Slab One + Work Sans
+   LAYOUT: red header; controls left, sticky ticket right; illustrated step cards grid below */
+:root{color-scheme:dark;--hdr:light-dark(#c8341f,#0a0807);
+--bg:light-dark(#fbfaf8,#0f0c0a);--ink:light-dark(#231a15,#f3ebe2);--mute:light-dark(#6d625a,#b4a79b);
+--tom:light-dark(#c8341f,#e0563c);--basil:light-dark(#2f7d4a,#5cbf7c);
+--card:light-dark(#ffffff,#1a1512);--tick:light-dark(#f4ede1,#231b17);--line:light-dark(#e3d9cc,#352a24);--warn:light-dark(#fff1d6,#3a2c12);
+--water:light-dark(#a9d2ec,#3f7aa0);--flourc:light-dark(#fffdf7,#efe6d6);--dough:light-dark(#f0dcb8,#d9bd8e);--metal:light-dark(#dfe3e6,#55606a);--skin:light-dark(#e9b78e,#c98f66);--yeast:#c99a4a;--dark:light-dark(#3a2a22,#0d0907)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+header.band{position:relative;padding-top:max(clamp(28px,4vw,56px),calc(env(safe-area-inset-top) + 16px));background:var(--hdr);color:#fff;padding-bottom:clamp(56px,6vw,80px)}
+header h1{font-size:clamp(32px,5vw,52px)}
+header.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#009246 0 33.3%,#f4f1ec 33.3% 66.6%,#ce2b37 66.6%)}
+.brandrow{display:flex;align-items:center;gap:clamp(12px,2vw,20px);flex-wrap:wrap}
+.logo{width:clamp(72px,9vw,104px);height:auto;flex:none;filter:drop-shadow(0 6px 10px #0006)}
+.tb{margin-left:auto;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #fff8;background:#fff;color:#1a1411;font:600 15px "Work Sans";cursor:pointer}
+header p{margin:10px 0 0;max-width:62ch;opacity:.93}
+.wrap{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 8px;box-shadow:0 10px 30px -18px #0005}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend,.lab{font-weight:600;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;width:100%}
+legend small,.lab small{font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{background:var(--tom);border-color:var(--tom);color:#fff}
+.chip input:focus-visible+span,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--basil);outline-offset:2px}
+select,input[type=datetime-local],input[type=number]{width:100%;min-height:44px;font:16px "Work Sans",sans-serif;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--tom);min-height:32px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.step b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:28px;min-width:2ch;text-align:center}
+.ticket{position:sticky;top:16px;background:var(--tick);border-radius:18px;padding:22px;border:1px solid var(--line);box-shadow:0 18px 40px -22px #0007}
+.ticket::before{content:"";position:absolute;left:0;right:0;top:-1px;height:10px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,var(--tom) 0 14px,transparent 14px 22px)}
+.balls{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0 14px;min-height:56px}
+.ball{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#efdcbc 55%,#c9a978);box-shadow:inset -3px -5px 8px #a5835233,0 6px 8px -4px #0005}
+.brand{width:100%;font-size:13px;font-weight:700;color:var(--mute);margin:6px 0 0}.brand:first-child{margin-top:0}
+.more{font-weight:600;color:var(--mute)}
+.start{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.start .big{font-size:clamp(30px,4vw,44px);color:var(--tom)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--basil);color:#fff}
+.badge.off{background:var(--mute)}
+.ing{width:100%;border-collapse:collapse}
+.ing td{padding:9px 0;border-top:1px dashed var(--line);vertical-align:baseline}
+.ing td.g{text-align:right;font-family:"Alfa Slab One",serif;font-size:24px;white-space:nowrap}
+.ing td.g small{font-family:"Work Sans";font-size:14px;color:var(--mute);margin-left:2px}
+.ing .n{font-weight:600}.ing .d{display:block;font-size:13px;color:var(--mute)}
+.ing th{text-align:left;font-size:13px;color:var(--basil);padding-top:14px}
+.tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding-top:10px;border-top:2px solid var(--ink);margin-top:4px}
+.warns{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.warns li{background:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:600 15px "Work Sans";cursor:pointer}
+
+.tl{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+.views{display:flex;gap:6px;margin-top:22px;background:#0002;padding:5px;border-radius:999px;width:max-content;max-width:100%}
+.views button{min-height:44px;padding:8px 20px;border-radius:999px;border:0;background:transparent;color:#fff;font:600 16px "Work Sans";cursor:pointer}
+.views button.on{background:#fff;color:var(--tom)}
+body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn.go{background:var(--tom);color:#fff;font-size:17px;padding:12px 22px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.mk{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;margin-bottom:10px;color:var(--mute);font-size:14px}
+.tl h2{font-size:clamp(28px,3.5vw,40px);margin-bottom:6px}
+.tl>p{margin:0 0 20px;color:var(--mute)}
+.deckw{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:14px;align-items:center;max-width:960px;margin:0 auto}
+.nav{width:56px;height:56px;border-radius:50%;border:0;background:var(--tom);color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 8px 18px -10px #0008}
+.nav:disabled{opacity:.25;cursor:default}
+#deck{perspective:1400px;touch-action:pan-y;user-select:none;min-height:420px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:var(--tom)}
+.when b small{font:600 14px "Work Sans";color:var(--mute)}
+.amts i{display:block;font-style:normal;font-size:12px;color:var(--basil);font-weight:600}
+.link{background:none;border:0;color:var(--basil);font:600 15px "Work Sans";text-decoration:underline;cursor:pointer;min-height:44px;padding:0;margin-top:6px}
+.allbar{text-align:center;margin:16px 0}
+.all{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;max-width:960px;margin:0 auto}
+.all.on{display:grid}
+.ov{display:flex;gap:10px;align-items:center;text-align:left;min-height:56px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:15px "Work Sans";cursor:pointer}
+.ov.cur{border-color:var(--tom)}
+.ov b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:20px;color:var(--tom);min-width:1.6em}
+.ov span{flex:1}.ov small{display:block;color:var(--mute);font-size:13px}.ov em{font-style:normal;font-weight:600;color:var(--basil);white-space:nowrap}
+.ing tr.hd td{font-size:12px;font-weight:700;color:var(--mute);text-align:right;padding:0 0 4px;border:0}
+.ing td.a{text-align:right;font-size:13px;color:var(--basil);font-weight:600;padding-left:10px;max-width:9em}
+@media(prefers-reduced-motion:no-preference){.sc.fn{animation:fn .4s ease-out}.sc.fp{animation:fp .4s ease-out}@keyframes fn{from{transform:rotateY(-80deg);transform-origin:left;opacity:.2}}@keyframes fp{from{transform:rotateY(80deg);transform-origin:right;opacity:.2}}}
+.sc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sc.pre{border-color:var(--basil)}
+.dgw{background:var(--tick);border-radius:12px;display:grid;place-items:center;padding:8px;align-self:start}
+.dg{width:100%;height:auto}
+.dg .o{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dg .w{fill:var(--water)}.dg .f{fill:var(--flourc)}.dg .d{fill:var(--dough)}.dg .r{fill:var(--tom)}.dg .y{fill:var(--yeast)}.dg .m{fill:var(--metal)}.dg .b{fill:var(--basil)}.dg .s{fill:var(--skin)}.dg .k{fill:var(--dark)}
+.when{font-size:14px;color:var(--mute);font-weight:600}
+.when b{color:var(--tom);font-family:"Alfa Slab One",serif;font-weight:400;font-size:20px;margin-right:6px}
+.sc h3{margin:2px 0 6px;font-size:19px;line-height:1.25}
+.sc p{margin:0 0 10px}
+.amts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.amts span{background:var(--tick);border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.amts b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:17px;margin-right:4px}
+.src{font-size:13px;color:var(--basil);font-weight:600;margin:-4px 0 10px}
+.tool{background:var(--tick);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.tool label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool input{width:110px}
+.tool output{display:block;margin-top:6px;font-weight:600}
+.tmr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tmr .btn{background:var(--tom);color:#fff}
+.tmr .btn.on{background:var(--ink);color:var(--bg)}
+.tmr span{font-family:"Alfa Slab One",serif;font-size:22px;white-space:nowrap}
+.oven{margin-top:22px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--basil);border-radius:14px;padding:18px 20px}
+.oven h3{margin:0 0 6px}.oven ul{margin:0;padding-left:20px}
+.foot{font-size:13px;color:var(--mute);margin-top:22px;max-width:80ch}
+.foot a{color:var(--basil)}
+.bar{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.ticket{position:relative;top:0}
+.bar{display:flex;position:sticky;bottom:0;z-index:5;gap:12px;justify-content:space-between;align-items:center;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px) max(10px,env(safe-area-inset-bottom));font-size:15px}
+.bar .btn{flex:none}body.make .bar{display:none}}
+@media(max-width:600px){.deckw{grid-template-columns:1fr 1fr}#deck{grid-column:1/-1;order:-1}.nav{justify-self:center}.two{grid-template-columns:minmax(0,1fr)}.panel{padding:16px 14px 4px}.sc{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px}}
+@media(max-width:420px){.sc{grid-template-columns:minmax(0,1fr)}.dgw{max-width:180px}}
+@media(prefers-reduced-motion:no-preference){.ball{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="brandrow"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Pizza chef logo"><defs><clipPath id="lc"><circle cx="60" cy="60" r="56"/></clipPath></defs>
+  <g clip-path="url(#lc)"><rect width="40" height="120" fill="#009246"/><rect x="40" width="40" height="120" fill="#f4f1ec"/><rect x="80" width="40" height="120" fill="#ce2b37"/>
+  <ellipse cx="58" cy="118" rx="44" ry="34" fill="#fff" stroke="#1a1411" stroke-width="2.5"/><circle cx="58" cy="98" r="2.5" fill="#1a1411"/><circle cx="58" cy="110" r="2.5" fill="#1a1411"/>
+  <path d="M44 80l14 12 14-12z" fill="#ce2b37" stroke="#1a1411" stroke-width="2"/>
+  <circle cx="58" cy="62" r="21" fill="#f0c29a" stroke="#1a1411" stroke-width="2.5"/><circle cx="45" cy="68" r="5" fill="#f19b8a"/><circle cx="71" cy="68" r="5" fill="#f19b8a"/>
+  <circle cx="51" cy="58" r="2.3" fill="#1a1411"/><circle cx="65" cy="58" r="2.3" fill="#1a1411"/><circle cx="58" cy="64" r="4" fill="#e8a57c" stroke="#1a1411" stroke-width="1.5"/>
+  <path d="M58 70c-6-3-12-1-15 3 4 0 6 2 9 1 3-1 5-3 6-4 1 1 3 3 6 4 3 1 5-1 9-1-3-4-9-6-15-3z" fill="#3a2418"/><path d="M53 77q5 3 10 0" fill="none" stroke="#1a1411" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="42" y="36" width="32" height="10" rx="2" fill="#fff" stroke="#1a1411" stroke-width="2.5"/><circle cx="47" cy="29" r="10" fill="#fff" stroke="#1a1411" stroke-width="2.5"/><circle cx="69" cy="29" r="10" fill="#fff" stroke="#1a1411" stroke-width="2.5"/><circle cx="58" cy="22" r="12" fill="#fff" stroke="#1a1411" stroke-width="2.5"/><rect x="43" y="30" width="30" height="8" fill="#fff"/>
+  <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
+  <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizza dough planner</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
+  <p>Pick your Ooni or Gozney oven, flour and fermentation. You get gram amounts and illustrated, timed steps that work back from when you want to eat. Neapolitan mode follows the AVPN rules from Naples.</p>
+  <nav class="views" aria-label="Mode"><button type="button" data-v="setup">Set up</button><button type="button" data-v="make">Make dough</button></nav>
+</header>
+
+<main class="wrap view" id="vSetup">
+  <form class="panel" id="f" onsubmit="return false">
+    <fieldset><legend>Oven</legend><div class="chips" id="oven"></div></fieldset>
+    <fieldset><legend>Style</legend><div class="chips" id="style"></div><p class="hint" id="styleHint"></p></fieldset>
+    <fieldset><legend>Pizza size <small id="ballInfo"></small></legend><div class="chips" id="size"></div></fieldset>
+    <fieldset><div class="lab">How many pizzas</div>
+      <div class="step"><button type="button" id="minus" aria-label="Fewer">−</button><b id="count">4</b><button type="button" id="plus" aria-label="More">+</button></div></fieldset>
+    <fieldset><legend>Fermentation</legend><div class="chips" id="method"></div><p class="hint" id="methodHint"></p></fieldset>
+    <fieldset><label class="lab" for="hours">How long it sits (mix → bake) <small id="hoursV"></small></label><input type="range" id="hours"><p class="hint" id="hoursHint"></p></fieldset>
+    <div class="two">
+      <fieldset><label class="lab" for="room">Room temp <small id="roomV"></small></label><input type="range" id="room" min="14" max="32" step="1"></fieldset>
+      <fieldset id="fridgeF"><label class="lab" for="fridge">Fridge temp <small id="fridgeV"></small></label><input type="range" id="fridge" min="2" max="8" step="1"></fieldset>
+    </div>
+    <fieldset><label class="lab" for="bake">When do you want to eat?</label><input type="datetime-local" id="bake"></fieldset>
+    <fieldset><label class="lab" for="flour">Flour</label><select id="flour"></select><p class="hint" id="flourHint"></p></fieldset>
+    <fieldset id="yeastF"><legend>Yeast</legend><div class="chips" id="yeast"></div></fieldset>
+    <fieldset><label class="lab" for="salt">Salt</label><select id="salt"></select></fieldset>
+    <fieldset><label class="lab" for="water">Water</label><select id="water"></select></fieldset>
+    <fieldset><legend>Kneading</legend><div class="chips" id="knead"></div></fieldset>
+    <fieldset><label class="lab" for="hyd">Hydration <small id="hydV"></small></label><input type="range" id="hyd" min="55" max="80" step="1"></fieldset>
+    <div class="two">
+      <fieldset><label class="lab" for="saltp">Salt % of flour <small id="saltpV"></small></label><input type="range" id="saltp" min="1.5" max="3.6" step="0.1"></fieldset>
+      <fieldset><label class="lab" for="oil">Olive oil % <small id="oilV"></small></label><input type="range" id="oil" min="0" max="5" step="0.5"></fieldset>
+    </div>
+    <fieldset><label class="lab" for="sugar">Sugar / honey % <small id="sugarV"></small></label><input type="range" id="sugar" min="0" max="3" step="0.5"><p class="hint">Helps browning at New York temperatures. AVPN rules: never add fat or sugar to Neapolitan dough.</p></fieldset>
+    <fieldset><legend>Launch dusting</legend><div class="chips" id="dust"></div></fieldset>
+  </form>
+
+  <section class="ticket" aria-live="polite">
+    <div class="start"><span>Start</span><span class="big" id="startT"></span><span id="startD"></span></div>
+    <span class="badge" id="badge"></span>
+    <div class="balls" id="balls"></div>
+    <table class="ing" id="ing"></table>
+    <div class="tot"><span>Total dough</span><span id="tot"></span></div>
+    <ul class="warns" id="warns"></ul>
+    <div class="acts"><button class="btn go" type="button" data-v="make">Make dough →</button><button class="btn ghost" type="button" id="copy">Copy recipe &amp; steps</button></div>
+  </section>
+</main>
+
+<section class="band tl view" id="vMake" hidden>
+  <div class="mk"><button type="button" class="link" data-v="setup">← Back to setup</button><span id="mkSum"></span></div>
+  <h2>Step by step</h2>
+  <p>Tap the right side of a card (or swipe left) for the next step, the left side to go back, the middle to see every step.</p>
+  <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
+  <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button></div>
+  <div class="all" id="all"></div>
+  <div class="oven" id="ovenTips"></div>
+  <p class="foot">Sources: Neapolitan ratios, mixing order, ball weights, kneading times and oven temperatures come from the AVPN International Regulations (<a href="https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf">Disciplinare 2024</a>) and the AVPN <a href="https://www.pizzanapoletana.org/en/ricetta_pizza_napoletana">official recipe</a>. Yeast amounts follow the AVPN yeast table (1.5 g fresh per litre of water for 8 h at 23°C, 0.3 g for 24 h) and its note that small batches need relatively more yeast. Fridge, poolish, biga and New York timings are standard home practice; AVPN doesn't regulate them. Go by how the dough looks and feels, not just the clock.</p>
+</section>
+
+<div class="bar" id="bar"><span id="barTxt"></span><button type="button" class="btn go" data-v="make">Make dough →</button></div>
+
+<script>
+{
+const OV=[{id:'fyra',b:'Ooni',n:'Fyra 12',max:12,fuel:'pellet',pre:20},{id:'karu12',b:'Ooni',n:'Karu 12',max:12,fuel:'wood',pre:30},{id:'karu16',b:'Ooni',n:'Karu 16',max:16,fuel:'wood',pre:30},{id:'koda12',b:'Ooni',n:'Koda 12',max:12,fuel:'gas',pre:25},{id:'koda16',b:'Ooni',n:'Koda 16',max:16,fuel:'gas',pre:25},{id:'koda2max',b:'Ooni',n:'Koda 2 Max',max:18,fuel:'gas',pre:30},{id:'volt',b:'Ooni',n:'Volt 12',max:12,fuel:'electric',pre:20},
+ {id:'roccbox',b:'Gozney',n:'Roccbox',max:12,fuel:'gas',pre:25},{id:'tread',b:'Gozney',n:'Tread',max:12,fuel:'side',pre:20},{id:'arclite',b:'Gozney',n:'Arc Lite',max:12,fuel:'side',pre:25},{id:'arc',b:'Gozney',n:'Arc',max:14,fuel:'side',pre:35},{id:'arcxl',b:'Gozney',n:'Arc XL',max:16,fuel:'side',pre:35},{id:'domes1',b:'Gozney',n:'Dome S1',max:16,fuel:'gas',pre:40},{id:'dome2',b:'Gozney',n:'Dome (Gen 2)',max:16,fuel:'dome',pre:45},{id:'domexl2',b:'Gozney',n:'Dome XL (Gen 2)',max:18,fuel:'dome',pre:45}];
+const STY={
+ neo:{n:'Neapolitan (AVPN)',hyd:60,salt:3.0,oil:0,sugar:0,floor:'380–430°C',dome:'~485°C',time:'60–90 seconds',bake:1.5,avpn:1,ball:{10:210,12:250,14:280,16:330,18:400},h:'AVPN: 00 or 0 flour (W 250–320), 55–62% hydration, 40–60 g salt per litre of water, no fat or sugar.'},
+ neo2:{n:'Contemporary Neapolitan',hyd:68,salt:2.8,oil:0,sugar:0,floor:'400–450°C',dome:'~480°C',time:'70–100 seconds',bake:1.7,ball:{10:220,12:260,14:290,16:340,18:410},h:'Modern "canotto" style: higher hydration and a puffier rim. Not AVPN-regulated.'},
+ ny:{n:'New York',hyd:63,salt:2.2,oil:2,sugar:1.5,floor:'300–350°C',dome:'~350°C',time:'4–6 minutes',bake:5,ball:{10:200,12:290,14:390,16:480,18:600},h:'Thinner, wider, foldable. Oil and sugar help it brown at lower heat. Not AVPN-regulated.'}};
+const MET={room:{n:'Same-day room temp',min:3,max:24,def:10,h:'Direct method, all at room temp. This is the AVPN way (8–24 h total).'},cold:{n:'Cold (fridge)',min:12,max:96,def:48,h:'Home adaptation for flavour and flexibility. AVPN has no fridge rules.'},poolish:{n:'Poolish',min:3,max:8,def:4,h:'Wet 100%-hydration preferment made the night before. Light, airy crumb.'},biga:{n:'Biga',min:3,max:10,def:5,h:'Stiff preferment (45% water). Big rise, deep flavour.'},sourdough:{n:'Sourdough',min:8,max:36,def:16,h:'Natural leaven. AVPN allows sourdough at under 10% of the flour weight.'}};
+const FL=[{id:'cpizz',n:'Caputo Pizzeria (00)',max:48,hyd:65,t:'Classic Neapolitan 00, within the AVPN strength range. Best up to ~24–48 h.'},{id:'cnuv',n:'Caputo Nuvola',max:48,hyd:75,t:'Made for airy, high-hydration crusts.'},{id:'cchef',n:"Caputo Chef's / Saccorosso (00)",max:72,hyd:72,t:'Stronger 00 for long, cold ferments.'},{id:'g00',n:'Supermarket 00 (unbranded)',max:24,hyd:62,t:'Often weaker. Keep the ferment short and hydration modest.'},{id:'bread',n:'Bread / high-grade flour',max:72,hyd:72,t:'Strong and easy to find. Chewier crust, great for New York style.'},{id:'plain',n:'Plain / standard flour',max:24,hyd:60,t:'Low protein: short ferments, lower hydration, softer crust.'},{id:'manit',n:'Manitoba / very strong (W350+)',max:96,hyd:78,t:'Very strong. Ideal for biga and multi-day ferments; above the AVPN range.'}];
+const SALT=[{id:'sea',n:'Fine sea salt',tsp:5.7},{id:'coarse',n:'Coarse sea salt (AVPN preferred)',tsp:5},{id:'table',n:'Table salt (iodised)',tsp:6},{id:'dk',n:'Kosher (Diamond Crystal)',tsp:2.8},{id:'mk',n:'Kosher (Morton)',tsp:4.8},{id:'flaky',n:'Flaky (e.g. Maldon)',tsp:2.5},{id:'pink',n:'Pink Himalayan, fine',tsp:5.5}];
+const WATER=[{id:'tap',n:'Tap water'},{id:'filt',n:'Filtered water'},{id:'hard',n:'Very hard / chlorinated tap'}];
+const YT={instant:{n:'Instant dry',k:1/3},active:{n:'Active dry',k:1/3},fresh:{n:'Fresh',k:1}};
+const KN={hand:{n:'By hand',fr:3},mixer:{n:'Stand mixer',fr:10},folds:{n:'Stretch & folds',fr:2},noknead:{n:'No-knead',fr:1}};
+const DUST={semo:{n:'Semolina (rimacinata)'},flour:{n:'Flour'},mix:{n:'50/50 mix'}};
+const opts=o=>Object.entries(o).map(([id,v])=>({id,n:v.n}));
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const tmr=new Date();tmr.setDate(tmr.getDate()+2);tmr.setHours(18,0,0,0);
+const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,room:20,fridge:4,bake:local(tmr),flour:'cpizz',yeast:'instant',salt:'sea',water:'tap',knead:'hand',hyd:60,saltp:3.0,oil:0,sugar:0,dust:'semo'};
+let S={...DEF};
+try{const j=JSON.parse(localStorage.getItem('ooniDough2')||'null');if(j)S={...DEF,...j}}catch(e){}
+if(new Date(S.bake)<new Date(Date.now()+S.hours*36e5))S.bake=local(tmr);
+
+const chips=(key,list)=>{$(key).innerHTML=list.map(o=>`<label class="chip"><input type="radio" name="${key}" value="${o.id}" ${String(S[key])===String(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')};
+const sel=(id,list)=>{$(id).innerHTML=list.map(o=>`<option value="${o.id}" ${S[id]===o.id?'selected':''}>${esc(o.n)}</option>`).join('')};
+const oven=()=>OV.find(o=>o.id===S.oven);
+const sizes=()=>{const m=oven().max;if(S.size>m)S.size=m;chips('size',[10,12,14,16,18].filter(s=>s<=m).map(s=>({id:s,n:`${s}″ · ${Math.round(s*2.54)} cm`})))};
+chips('oven',OV);$('oven').innerHTML=['Ooni','Gozney'].map(b=>`<div class="brand">${b}</div>`+OV.filter(o=>o.b===b).map(o=>`<label class="chip"><input type="radio" name="oven" value="${o.id}" ${S.oven===o.id?'checked':''}><span>${esc(o.n)}</span></label>`).join('')).join('');chips('style',opts(STY));chips('method',opts(MET));chips('yeast',opts(YT));chips('knead',opts(KN));chips('dust',opts(DUST));sizes();
+sel('flour',FL);sel('salt',SALT);sel('water',WATER);
+const R=['hours','room','fridge','hyd','saltp','oil','sugar'];
+const setRanges=()=>{const m=MET[S.method];S.hours=Math.min(m.max,Math.max(m.min,S.hours));$('hours').min=m.min;$('hours').max=m.max;$('hours').step=S.method==='cold'?6:1;R.forEach(k=>$(k).value=S[k]);$('bake').value=S.bake};
+setRanges();
+
+/* ---------- diagrams ---------- */
+const V=b=>`<svg class="dg" viewBox="0 0 120 96" aria-hidden="true">${b}</svg>`;
+const bowl='<path class="m" d="M12 52h96a48 32 0 0 1-96 0z"/><path class="o" d="M12 52h96a48 32 0 0 1-96 0z"/>';
+const jug='<path class="w" d="M31 44h48l-1 32a7 7 0 0 1-7 7H39a7 7 0 0 1-7-7z"/><path class="o" d="M26 20h58l-3 57a8 8 0 0 1-8 8H37a8 8 0 0 1-8-8z M83 32c15 0 15 26 0 26"/>';
+const clock=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" class="f"/><circle cx="${x}" cy="${y}" r="13" class="o"/><path class="o" d="M${x} ${y-7}v7l5 4"/>`;
+const ballS=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*0.8}" class="d"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*0.8}" class="o"/>`;
+const DG={
+ jug:V(jug+'<rect x="96" y="10" width="9" height="56" rx="4.5" class="f"/><rect x="96" y="10" width="9" height="56" rx="4.5" class="o"/><rect x="99" y="32" width="3" height="34" class="r"/><circle cx="100.5" cy="72" r="8" class="r"/>'),
+ salt:V(jug+'<g class="f">'+[[48,6],[60,0],[56,13],[66,10],[44,16]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="6" transform="rotate(20 ${x+3} ${y+3})"/>`).join('')+'</g><g class="o">'+[[48,6],[60,0],[56,13],[66,10],[44,16]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="6" transform="rotate(20 ${x+3} ${y+3})" stroke-width="1.5"/>`).join('')+'</g><path class="o" d="M40 64c8-8 24-8 30 0M44 72c6-4 16-4 20 0"/>'),
+ flour10:V(bowl+'<path class="w" d="M22 54h76a38 20 0 0 1-76 0z"/><path class="f" d="M40 54c6-14 34-14 40 0z"/><path class="o" d="M40 54c6-14 34-14 40 0"/><path class="m" d="M78 12h26l-6 18H84z"/><path class="o" d="M78 12h26l-6 18H84z M91 30v8"/><g class="f"><circle cx="90" cy="42" r="2"/><circle cx="88" cy="47" r="2"/></g>'),
+ yeastDry:V('<ellipse cx="52" cy="58" rx="30" ry="14" class="m"/><ellipse cx="52" cy="58" rx="30" ry="14" class="o"/><path class="o" d="M82 56l30-18"/><g class="y">'+Array.from({length:22},(_,i)=>`<circle cx="${32+(i*7)%40}" cy="${52+(i*5)%12}" r="2.4"/>`).join('')+'</g>'),
+ yeastFresh:V('<ellipse cx="60" cy="74" rx="44" ry="10" class="m"/><ellipse cx="60" cy="74" rx="44" ry="10" class="o"/><path class="y" d="M36 40l24-10 24 10v26l-24 10-24-10z"/><path class="o" d="M36 40l24-10 24 10v26l-24 10-24-10z M36 40l24 10 24-10 M60 50v26"/>'),
+ jar:V('<rect x="34" y="12" width="52" height="10" rx="3" class="m"/><path class="d" d="M32 40h56v34a10 10 0 0 1-10 10H42a10 10 0 0 1-10-10z"/><path class="o" d="M34 12h52v10H34z M32 22h56v52a10 10 0 0 1-10 10H42a10 10 0 0 1-10-10z"/><g class="o" stroke-width="1.8">'+[[44,50,3],[58,60,4],[72,48,3],[66,72,3],[48,70,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')+'</g>'+clock(100,20)),
+ flour:V(bowl+ballS(60,50,22)+'<path class="m" d="M70 4h30l-6 18H76z"/><path class="o" d="M70 4h30l-6 18H76z"/><g class="f">'+[[84,28],[82,34],[85,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2"/>`).join('')+'</g><g class="o" stroke-width="1.2">'+[[84,28],[82,34],[85,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2"/>`).join('')+'</g>'),
+ hand:V('<rect x="8" y="80" width="104" height="8" rx="3" class="m"/>'+ballS(54,68,32)+'<path class="s" d="M44 26h34a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10V30z"/><path class="o" d="M44 26h34a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10V30z"/>'+[50,60,70,80].map(x=>`<rect x="${x-4}" y="10" width="9" height="20" rx="4.5" class="s"/><rect x="${x-4}" y="10" width="9" height="20" rx="4.5" class="o"/>`).join('')+'<path class="o" d="M16 46l12 6-12 6M104 46l-12 6 12 6"/>'),
+ mixer:V('<rect x="14" y="82" width="70" height="8" rx="3" class="r"/><rect x="66" y="22" width="16" height="62" rx="4" class="r"/><rect x="14" y="10" width="80" height="20" rx="10" class="r"/><path class="o" d="M14 82h70v8H14z M66 30v52 M14 20a10 10 0 0 1 10-10h60a10 10 0 0 1 10 10v0a10 10 0 0 1-10 10H24A10 10 0 0 1 14 20z"/><path class="m" d="M18 52h40l-4 26H22z"/><path class="o" d="M18 52h40l-4 26H22z"/><path class="o" d="M38 30v12c0 6 10 6 10 12s-10 6-10 12"/><circle cx="88" cy="20" r="3" class="f"/>'),
+ folds:V(ballS(60,62,36)+'<path class="o" d="M30 40c0-22 26-30 34-12" /><path class="o" d="M60 24l5 5 1-8"/><path class="o" d="M92 44c6-22-14-32-26-24"/><path class="o" d="M66 16l-1 7 7 1"/>'),
+ noknead:V(bowl+'<path class="d" d="M24 52c10-12 62-12 72 0z"/><path class="o" d="M24 52c10-12 62-12 72 0"/>'+clock(96,20)),
+ cover:V(bowl+'<path class="b" d="M8 50c10-8 20 6 30-2s20 6 30-2 20 6 30-2 14 4 14 4v8H8z" opacity=".85"/><path class="o" d="M8 50c10-8 20 6 30-2s20 6 30-2 20 6 30-2 14 4 14 4"/>'+clock(98,18)),
+ divide:V('<rect x="14" y="70" width="64" height="16" rx="4" class="m"/><path class="o" d="M14 70h64v16H14z"/><rect x="34" y="74" width="24" height="8" rx="2" class="k"/><rect x="10" y="64" width="72" height="6" rx="3" class="m"/><path class="o" d="M10 64h72v6H10z"/>'+ballS(46,52,18)+ballS(96,74,12)+ballS(102,52,10)+'<path class="o" d="M78 28l20-14 M90 14h8v8"/>'),
+ tray:V('<rect x="8" y="30" width="104" height="54" rx="8" class="m"/><path class="o" d="M8 30h104v54H8z"/>'+[[30,46],[60,46],[90,46],[30,70],[60,70],[90,70]].map(([x,y])=>ballS(x,y,11)).join('')+'<path class="o" d="M4 22h112" stroke-dasharray="6 5"/>'),
+ fridge:V('<rect x="26" y="4" width="68" height="88" rx="8" class="f"/><path class="o" d="M26 4h68v88H26z M26 34h68 M84 14v12 M84 44v16"/><rect x="34" y="66" width="44" height="18" rx="3" class="m"/>'+ballS(46,74,6)+ballS(64,74,6)+'<path class="o" d="M50 12v16M42 16l16 8M42 24l16-8" stroke="var(--water)"/>'),
+ poke:V(ballS(56,64,38)+'<ellipse cx="62" cy="52" rx="7" ry="4" class="k" opacity=".35"/><path class="s" d="M66 8l14 6-14 38-12-5z"/><path class="o" d="M66 8l14 6-14 38-12-5z"/>'+clock(102,20)),
+ oven:V('<path class="m" d="M8 82Q8 20 60 20Q112 20 112 82z"/><path class="o" d="M8 82Q8 20 60 20Q112 20 112 82z"/><path class="k" d="M30 82Q30 52 60 52Q90 52 90 82z"/><path class="r" d="M70 80c-10-6-4-16 2-22 0 8 8 8 8 16 0 4-4 6-10 6z"/><path class="o" d="M6 82h108"/><rect x="2" y="6" width="22" height="12" rx="3" class="r"/><path class="o" d="M2 6h22v12H2z M10 18v10"/><path class="o" d="M24 12l40 54" stroke-dasharray="3 4" stroke="var(--tom)"/>'),
+ stretch:V('<ellipse cx="60" cy="58" rx="52" ry="30" class="d"/><ellipse cx="60" cy="58" rx="52" ry="30" class="o"/><ellipse cx="60" cy="58" rx="40" ry="21" class="o" stroke-dasharray="2 5"/><g class="s">'+[[42,48],[50,44],[58,43],[66,44],[46,66],[54,70],[62,71],[70,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5"/>`).join('')+'</g><path class="o" d="M90 30l14-12 M96 18h8v8"/>'),
+ bake:V('<path class="m" d="M8 82Q8 20 60 20Q112 20 112 82z"/><path class="o" d="M8 82Q8 20 60 20Q112 20 112 82z"/><path class="k" d="M26 82Q26 46 60 46Q94 46 94 82z"/><ellipse cx="52" cy="74" rx="22" ry="7" class="d"/><ellipse cx="52" cy="73" rx="17" ry="5" class="r"/><path class="r" d="M82 78c-8-5-3-13 2-18 0 6 6 7 6 13 0 3-3 5-8 5z"/><path class="o" d="M6 82h108 M30 34a36 30 0 0 1 60 0"/><path class="o" d="M86 26l4 8 8-4"/>')};
+
+/* ---------- maths ---------- */
+const r=T=>2**((T-23)/6.5);
+const g=x=>x>=10?Math.round(x):x>=1?x.toFixed(1):x.toFixed(2);
+const fT=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fD=d=>d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const dur=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
+let lastText='',C={},EV=[],cur=0;
+
+function calc(){
+  const st=STY[S.style],ov=oven(),fl=FL.find(f=>f.id===S.flour),sa=SALT.find(s=>s.id===S.salt),yt=YT[S.yeast],kn=KN[S.knead];
+  const h=S.hyd/100,sp=S.saltp/100,op=S.oil/100,sg=S.sugar/100;
+  const ballW=st.ball[S.size],total=ballW*S.count*1.02;
+  const sour=S.method==='sourdough',pre=S.method==='poolish'||S.method==='biga',cold=S.method==='cold';
+  const temper=S.room>=24?2:S.room>=20?3:4,bulkH=cold?2:pre?1:Math.min(2,S.hours*0.35);
+  const He=cold?(bulkH+temper)*r(S.room)+Math.max(S.hours-bulkH-temper,1)*r(S.fridge):S.hours*r(S.room);
+  const F=total/(1+h+sp+op+sg),W=F*h,Wl=W/1000;
+  const fresh=clamp(1.89/He**1.465*Wl**-0.25,0.01,2.5); // AVPN table fit + small-batch factor
+  const yeast=sour||pre?0:F*fresh/100*yt.k;
+  const salt=F*sp,oil=F*op,sugar=F*sg;
+  const starter=sour?F*clamp(fresh*25,2,st.avpn?9.5:20)/100:0;
+  const wt=st.avpn?(S.room>=24?16:S.room>=20?18:22):Math.round(clamp(72-2*S.room-kn.fr,4,35));
+  const yname=yt.n.toLowerCase()+' yeast';
+  let pf=0,pw=0,py=0,pt=0;
+  if(S.method==='poolish'){pf=F*0.3;pw=pf;py=pf*0.003*yt.k;pt=S.room<=21?16:S.room<=24?12:8}
+  if(S.method==='biga'){pf=F*0.4;pw=pf*0.45;py=pf*0.01*yt.k;pt=18}
+  const fF=F-starter/2-pf,fW=W-starter/2-pw;
+  const FA=total/1.63,WA=FA*0.6,SA=FA*0.03,hA=cold?24:clamp(S.hours,8,24);
+  const yA=FA*clamp(1.89/(hA*r(S.room))**1.465,0.006,0.2)/100*(S.yeast==='fresh'?1:1/3);
+  const aBall=S.size<=10?'210 g':S.size<=12?'250 g':S.size<=14?'280 g':'max 280 g';
+  const A={flour:g(FA)+' g',water:g(WA)+' g',salt:g(SA)+' g',yeast:g(yA)+' g',starter:'under '+g(FA*0.1)+' g',zero:'0 g',none:'not used'};
+  const rows=[],preRows=pre?[['Flour',pf,fl.n,A.none],['Water',pw,S.method==='biga'?'cool, ~16°C':'room temp',A.none],[yt.n+' yeast',py,'weigh carefully',A.none]]:null;
+  if(pre)rows.push([S.method==='poolish'?'Poolish':'Biga',pf+pw+py,'all of it, made the night before',A.none]);
+  rows.push(['Flour',fF,fl.n+(pre?' (plus the preferment flour)':''),A.flour+(pre?' total':'')]);
+  rows.push(['Water',fW,`at ~${wt}°C`,A.water+' · 60%']);
+  rows.push(['Salt',salt,`${sa.n} · ≈ ${(salt/sa.tsp).toFixed(1)} tsp · ${Math.round(salt/Wl)} g per litre of water`,A.salt+' · 50 g/L']);
+  if(sour)rows.push(['Active starter',starter,`${(starter/F*100).toFixed(1)}% of flour, 100% hydration`,A.starter]);
+  else if(!pre)rows.push([yt.n+' yeast',yeast,yeast<1?'tiny amount: see the yeast step calculator':'',A.yeast]);
+  if(oil>0)rows.push(['Olive oil',oil,'extra virgin, add last',A.zero]);
+  if(sugar>0)rows.push(['Sugar or honey',sugar,'helps browning',A.zero]);
+
+  const w=[];
+  if(st.avpn){
+    if(S.hyd<55||S.hyd>62)w.push(`AVPN hydration is 55–62%. You're at ${S.hyd}%.`);
+    const spL=salt/Wl;if(spL<40||spL>60)w.push(`AVPN salt is 40–60 g per litre of water. You're at ${Math.round(spL)} g/L.`);
+    if(S.oil>0||S.sugar>0)w.push('AVPN: never add fat or sugar to Neapolitan dough.');
+    if(S.size>14)w.push('AVPN pizzas are at most ~35 cm (a 280 g ball). This size is bigger than the rules allow.');
+    if(cold||pre)w.push(`${MET[S.method].n} isn't part of the AVPN method (direct dough at room temp). Fine for home baking, but not "verace".`);
+    if(S.method==='room'&&(S.hours<8||S.hours>24))w.push('AVPN: total fermentation of 8–24 h at room temp.');
+    if(['bread','plain','manit'].includes(S.flour))w.push('AVPN calls for type 00 or 0 soft-wheat flour, W 250–320.');
+  }
+  const effH=S.hours+(pre?pt:0);
+  if(effH>fl.max)w.push(`${fl.n} is happiest up to ~${fl.max} h. At ${effH} h it may go slack.`);
+  if(S.hyd>fl.hyd)w.push(`${S.hyd}% is high for this flour (comfortable to ~${fl.hyd}%). Expect sticky dough.`);
+  if(!st.avpn&&S.style!=='ny'&&S.sugar>0)w.push('Sugar at 400°C+ will scorch the base.');
+  if(S.style==='ny'&&ov.max<14)w.push(`The ${ov.n} caps at 12″, so this is a small NY pie. Bake on a low flame.`);
+  if(S.room>=27&&!cold)w.push('Warm kitchen: dough can over-proof fast. Watch it, not just the clock.');
+  if(S.water==='hard'&&sour)w.push('Chlorinated water can slow a starter: let it stand 1 h or use filtered water.');
+
+  /* ---------- steps ---------- */
+  const B=new Date(S.bake).getTime(),T0=B-S.hours*36e5,M=6e4,ev=[];
+  const add=(t,o)=>ev.push({t:new Date(t),...o});
+  const yeastAmt=S.yeast==='fresh'?'Crumble':'Sprinkle';
+  if(S.method==='poolish')add(T0-pt*36e5,{k:'pf',pre:1,dg:'jar',title:'Make the poolish',min:pt*60,amts:[['water',pw,A.none],['flour',pf,A.none],[yname,py,A.none]],body:`Whisk the yeast into the room-temp water, then stir in the flour until smooth, like thick batter. Cover. It's ready when bubbly and domed and just starting to dip in the middle.`});
+  if(S.method==='biga')add(T0-pt*36e5,{k:'pf',pre:1,dg:'jar',title:'Make the biga',min:pt*60,amts:[['cool water',pw,A.none],['flour',pf,A.none],[yname,py,A.none]],body:`Dissolve the yeast in the water, add the flour and mix only until shaggy and crumbly. Don't knead. Cover. ${S.room>20?'Leave 1 h at room temp, then refrigerate for the rest.':'Keep somewhere cool (~18°C).'}`});
+  if(sour)add(T0-6*36e5,{k:'st',pre:1,dg:'jar',title:'Feed your starter',min:360,amts:[['active starter needed',starter,A.starter]],body:'Feed 1:1:1 (starter : flour : water) so it peaks right when you mix: doubled, domed and full of bubbles.'});
+  let t=T0;
+  add(t,{k:'w',dg:'jug',title:'Weigh the water',amts:[['water',fW,A.water]],body:`Water goes in first (AVPN order). Aim for about ${wt}°C${st.avpn?'; AVPN works with water at 16–22°C':''}. A cooler dough ferments more evenly.`,src:st.avpn?'AVPN: start with the water':''});
+  add(t+=2*M,{k:'s',dg:'salt',title:'Dissolve the salt',amts:[['salt',salt,A.salt]],body:`Stir the ${sa.n.toLowerCase()} into the water until it disappears${S.salt==='coarse'||S.salt==='flaky'?' (coarse grains take a minute)':''}. Keep salt and yeast from sitting together for more than 5 minutes; salt damages yeast cells.`,src:'AVPN: dissolve the salt in the water'});
+  add(t+=2*M,{k:'f1',dg:'flour10',title:'Add 10% of the flour',amts:[['flour',fF*0.1,g(FA*0.1)+' g']],body:'Mix this first bit of flour into the salty water to make a thin slurry. It protects the yeast from the salt.',src:'AVPN: add 10% of the flour, then the yeast'});
+  const ystep=sour?{title:'Add the starter',amts:[['active starter',starter,A.starter]],body:'Break the starter into the slurry and stir until dispersed.',dg:'jar'}:pre?{title:`Add the ${S.method}`,amts:[[S.method,pf+pw+py,A.none]],body:`Tear the ${S.method} into pieces and work it into the slurry.`,dg:'jar'}:{title:'Add the yeast',amts:[[yname,yeast,A.yeast]],body:`${yeastAmt} the ${yname} into the slurry and stir. ${S.yeast==='active'?'Active dry works best dissolved in a little of the recipe water for 5 minutes first.':''}`,dg:S.yeast==='fresh'?'yeastFresh':'yeastDry',tool:!sour&&!pre&&yeast<1?'dil':''};
+  add(t+=2*M,{k:'y',...ystep});
+  const fRest=fF*0.9;
+  add(t+=2*M,{k:'f2',dg:'flour',title:'Add the rest of the flour gradually',min:10,amts:[['flour',fRest,g(FA*0.9)+' g'],...(sugar>0?[['sugar',sugar,A.zero]]:[])],body:`Add the flour a handful at a time over about 10 minutes until the dough comes together and pulls away from the bowl: the "dough point".${S.hyd>=68?' At this hydration, hold back ~5% of the water and drizzle it in as it comes together.':''}`,src:'AVPN: add flour over ~10 min until the dough point'});
+  const KD={hand:{min:15,dg:'hand',title:'Knead by hand',body:'Push the dough away with the heel of your hand, fold it back and turn it a quarter. Keep going for 15–20 minutes until it is smooth, soft and elastic and no longer sticky.'},
+    mixer:{min:15,dg:'mixer',title:'Knead in the mixer',body:'Dough hook on low speed for 15–20 minutes until smooth and it clears the bowl. Stop if it gets warm (above ~26°C); over-kneading makes it tight and oxidised.'},
+    folds:{min:80,dg:'folds',title:'Stretch & fold',body:'Do 4 sets of folds, 20 minutes apart. With wet hands, lift each side of the dough up and fold it over the middle, then cover. Restart the timer for each set.'},
+    noknead:{min:5,dg:'noknead',title:'Mix and let time knead',body:'Mix until no dry flour remains and cover. After 45–60 minutes, do one set of folds. The long rest builds the gluten for you.'}}[S.knead];
+  add(t+=10*M,{k:'kn',...KD,amts:oil>0?[['olive oil (add now)',oil,A.zero]]:[],src:S.knead==='hand'||S.knead==='mixer'?'AVPN: knead up to 20 min after the dough point':''});
+  t+=KD.min*M;
+  add(t,{k:'bk',dg:'cover',title:'First rise (bulk)',min:Math.round(bulkH*60),amts:[],body:`Shape the dough into a smooth mass, cover it with a damp cloth or lid and leave it at room temp (${S.room}°C).`,src:st.avpn?'AVPN: rest covered with a damp cloth':''});
+  t+=bulkH*36e5;
+  add(t,{k:'dv',dg:'divide',title:'Divide & ball',amts:[[`× ${S.count} balls`,ballW,aBall]],tool:'ball',body:'Weigh and divide the dough, then fold the edges under to make tight, smooth balls with no seams on top. Put them in a lightly oiled, lidded tray.',src:st.avpn?'AVPN: 200 g ball → 22–24 cm; 280 g → 28–35 cm':''});
+  if(cold){
+    const fh=Math.max(B-temper*36e5-t,36e5);
+    add(t+5*M,{k:'fr',dg:'fridge',title:'Into the fridge',min:Math.round(fh/M),amts:[],body:`Cover tightly and refrigerate at ${S.fridge}°C. The cold slows the yeast and builds flavour.`});
+    add(B-temper*36e5,{k:'tp',dg:'poke',title:'Take the dough out',min:temper*60,amts:[],body:`Leave the balls covered at room temp for ~${temper} h. They're ready when relaxed and puffy and a gentle poke springs back slowly.`});
+  }else{
+    add(t+5*M,{k:'pr',dg:'tray',title:'Second rise (balls)',min:Math.round((B-t)/M),amts:[],body:`Cover the tray and proof at room temp. AVPN's ideal proofing is 18–20°C. Ready when the balls have spread, look airy, and a poke springs back slowly.`,src:st.avpn?'AVPN: proof boxes, ideally 18–20°C':''});
+  }
+  const fuel={gas:'Turn the flame to low right after launch so the base and top finish together, then back to high between pizzas.',side:'The flame runs along one side wall: launch with the rim near the flame and turn often so every side gets its turn. Lower the dial for longer, cooler bakes.',dome:'On gas, run it like a side-flame oven and turn often. On wood, keep a small fire to one side and add a split log every few minutes so the flame curls over the dome.',wood:'Keep a lively flame rolling over the roof: add a small log every 2–3 min.',pellet:'Top up pellets every few minutes to keep the flame strong.',electric:'Use the top and base dials; give it a few minutes to recover between pizzas.'}[ov.fuel];
+  add(B-ov.pre*M,{k:'ph',dg:'oven',title:`Preheat the ${ov.n}`,min:ov.pre,amts:[],body:`Run it on full. Aim for a stone of ${st.floor} (dome ${st.dome}). Check the middle of the stone with an IR thermometer.`,src:st.avpn?'AVPN: oven floor ~380–430°C, dome ~485°C':''});
+  add(B-6*M,{k:'sh',dg:'stretch',title:'Stretch the base',amts:[],body:S.style==='ny'?'Press it out from the centre, then stretch it thin and wide over your knuckles, leaving a slim rim.':'Press with your fingertips from the centre outwards, leaving a 1–2 cm rim (cornicione). Turn it as you go, and never use a rolling pin.',src:st.avpn?'AVPN: by hand only, rim 1–2 cm, centre ~3 mm':''});
+  add(B,{k:'bake',dg:'bake',title:'Top & bake',min:st.bake,amts:[],body:`Dust the peel lightly with ${DUST[S.dust].n.toLowerCase()}, top sparingly and launch. ${S.style==='ny'?'Rotate every 45–60 s.':'Turn every 20–30 s with a turning peel.'} Done in ${st.time}. ${fuel}`,src:st.avpn?'AVPN: 60–90 s on the oven floor':''});
+  ev.sort((a,b)=>a.t-b.t);
+  C={yeast,ballW,count:S.count,fW,yname,total};
+
+  /* ---------- render ---------- */
+  $('ballInfo').textContent=`${ballW} g balls`;$('count').textContent=S.count;
+  $('hoursV').textContent=S.hours+' h';$('roomV').textContent=S.room+'°C';$('fridgeV').textContent=S.fridge+'°C';
+  $('hydV').textContent=S.hyd+'%';$('saltpV').textContent=S.saltp.toFixed(1)+'%';$('oilV').textContent=S.oil+'%';$('sugarV').textContent=S.sugar+'%';
+  $('styleHint').textContent=st.h;$('methodHint').textContent=MET[S.method].h;
+  $('hoursHint').textContent=cold?`${bulkH} h bulk, ~${Math.max(S.hours-bulkH-temper,1)} h in the fridge, ${temper} h back at room temp.`:pre?`Final dough time, after a ${pt} h ${S.method}.`:'';
+  $('flourHint').textContent=fl.t;
+  $('fridgeF').style.display=cold?'':'none';$('yeastF').style.display=sour?'none':'';
+  const ok=st.avpn&&!w.some(x=>x.startsWith('AVPN')||x.includes('AVPN'));
+  $('badge').textContent=st.avpn?(ok?'Within AVPN rules':'Neapolitan, outside AVPN rules'):'Home style (not AVPN)';$('badge').className='badge'+(ok?'':' off');
+  const st0=ev[0].t;$('startT').textContent=fT(st0);$('startD').textContent=fD(st0);
+  const px=18+S.size*2.2,shown=Math.min(S.count,10);
+  $('balls').innerHTML=Array.from({length:shown},(_,i)=>`<span class="ball" style="width:${px}px;height:${px}px;animation-delay:${i*40}ms"></span>`).join('')+(S.count>shown?`<span class="more">+${S.count-shown}</span>`:'');
+  const tr=x=>`<tr><td><span class="n">${esc(x[0])}</span><span class="d">${esc(x[2])}</span></td><td class="g">${g(x[1])}<small>g</small></td><td class="a">${esc(x[3]||'')}</td></tr>`;
+  $('ing').innerHTML='<tr class="hd"><td></td><td>Yours</td><td>AVPN default</td></tr>'+(preRows?`<tr><th colspan="3">${S.method==='poolish'?'Poolish':'Biga'} · the night before</th></tr>${preRows.map(tr).join('')}<tr><th colspan="3">Final dough</th></tr>`:'')+rows.map(tr).join('');
+  $('tot').textContent=`${Math.round(total)} g · ${S.count} × ${ballW} g (AVPN ${aBall})`;
+  $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>That start time has already passed. Pick a later eating time or a shorter ferment.</li>':'');
+  EV=ev;cur=Math.min(cur,ev.length-1);deck(0);
+  $('ovenTips').innerHTML=`<h3>${esc(ov.n)} bake tips</h3><ul><li>${esc(fuel)}</li><li>Stone ${st.floor}, dome ${st.dome}. Bake time ${st.time}.</li><li>Let the stone recover 1–2 min between pizzas and check it again with the IR gun.</li></ul>`;
+  $('mkSum').textContent=`${S.count} × ${S.size}″ ${st.n} · ${MET[S.method].n} · ${ov.n}`;
+  $('barTxt').textContent=`Start ${fT(st0)} ${fD(st0)} · Flour ${g(F)} g · Water ${g(W)} g`;
+  lastText=`PIZZA DOUGH: ${S.count} × ${S.size}″ ${st.n} (${ov.n})\n${MET[S.method].n}, ${S.hours} h · ${S.hyd}% hydration\n\n`+(preRows?`${S.method.toUpperCase()}:\n`+preRows.map(x=>`- ${x[0]}: ${g(x[1])} g`).join('\n')+'\n\nFINAL DOUGH:\n':'')+rows.map(x=>`- ${x[0]}: ${g(x[1])} g${x[2]?' ('+x[2]+')':''}`).join('\n')+`\nTotal: ${Math.round(total)} g\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}${e.amts.length?' ['+e.amts.map(a=>g(a[1])+' g '+a[0]).join(', ')+']':''}\n   ${e.body}`).join('\n');
+  try{localStorage.setItem('ooniDough2',JSON.stringify(S))}catch(e){}
+}
+
+function card(e,i){return `<article class="sc${e.pre?' pre':''}"><div class="dgw">${DG[e.dg]}</div><div>
+    <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
+    <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
+    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}<p>${esc(e.body)}</p>
+    ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${g(a[1])} g</b>${esc(a[0])}${a[2]?`<i>AVPN default: ${esc(a[2])}</i>`:''}</span>`).join('')}</div>`:''}
+    ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
+    ${e.tool==='ball'?`<div class="tool"><label>Your dough actually weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
+    ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
+    <button type="button" class="link" id="showAll">See all steps</button>
+  </div></article>`}
+function deck(dir){
+  const e=EV[cur];$('deck').innerHTML=card(e,cur);
+  const c=$('deck').firstElementChild;if(dir)c.classList.add(dir>0?'fn':'fp');
+  $('prev').disabled=cur===0;$('next').disabled=cur===EV.length-1;
+  $('all').innerHTML=EV.map((x,i)=>`<button type="button" class="ov${i===cur?' cur':''}" data-go="${i}"><b>${i+1}</b><span>${esc(x.title)}<small>${fD(x.t)} · ${fT(x.t)}</small></span><em data-tk2="${x.k}"></em></button>`).join('');
+  tools();paintTimers();
+}
+const go=i=>{if(i<0||i>=EV.length||i===cur)return;const d=i>cur?1:-1;cur=i;deck(d)};
+function tools(){
+  const d=$('dilY');if(d){const y=Number(d.value)||1,sol=C.yeast/y*100;$('dilO').textContent=`Then use ${g(sol)} g of that yeasty water, and cut the plain water to ${g(C.fW-sol)} g.`}
+  const a=$('actW');if(a){const v=Number(a.value);$('actO').textContent=v>0?`Each ball: ${g(v/C.count)} g (target ${C.ballW} g).`:`Weigh the whole dough, then divide by ${C.count}.`}
+}
+
+/* ---------- timers ---------- */
+const TM={};let ac=null;try{Object.assign(TM,JSON.parse(localStorage.getItem('pdTimers')||'{}'))}catch(e){}
+const saveTM=()=>{try{localStorage.setItem('pdTimers',JSON.stringify(TM))}catch(e){}};
+const fmt=ms=>{const s=Math.ceil(ms/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return(hh?hh+':'+pad(mm):mm)+':'+pad(ss)};
+const beep=()=>{if(!ac)return;try{[0,0.35,0.7].forEach(o=>{const os=ac.createOscillator(),gn=ac.createGain();os.frequency.value=880;gn.gain.setValueAtTime(0.2,ac.currentTime+o);gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+o+0.3);os.connect(gn).connect(ac.destination);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+0.3)})}catch(e){}};
+function paintTimers(){
+  for(const b of document.querySelectorAll('[data-tm]')){const k=b.dataset.tm,t=TM[k],el=document.querySelector(`[data-tk="${k}"]`);
+    if(t&&!t.done){const left=t.end-Date.now();if(left<=0){t.done=true;saveTM();if(left>-5000)beep()}else{el.textContent=fmt(left);b.textContent='Stop';b.classList.add('on');continue}}
+    b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':''}
+}
+function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
+function view(v,push){const m=v==='make';$('vSetup').hidden=m;$('vMake').hidden=!m;document.body.classList.toggle('make',m);
+  for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
+  if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}window.scrollTo(0,0)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v,true)});
+addEventListener('hashchange',()=>view(location.hash==='#make'?'make':'setup'));
+view(location.hash==='#make'?'make':'setup');
+let TH='dark';try{TH=localStorage.getItem('pdTheme')||'dark'}catch(e){}
+const theme=t=>{TH=t;document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('pdTheme',t)}catch(e){}};
+theme(TH);$('themeBtn').addEventListener('click',()=>theme(TH==='dark'?'light':'dark'));
+const tick=setInterval(()=>{paintTimers();paintAll()},500);
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const tog=on=>{$('all').classList.toggle('on',on);$('allBtn').textContent=on?'Hide all steps':'See all steps'};
+$('allBtn').addEventListener('click',()=>tog(!$('all').classList.contains('on')));
+$('all').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(Number(b.dataset.go));tog(false);$('deckw').scrollIntoView({block:'start'})}});
+let px0=null,swiped=false;
+$('deck').addEventListener('pointerdown',e=>{px0=e.clientX;swiped=false});
+$('deck').addEventListener('pointerup',e=>{if(px0===null)return;const dx=e.clientX-px0;px0=null;if(Math.abs(dx)>50){swiped=true;go(cur+(dx<0?1:-1))}});
+$('deck').addEventListener('click',e=>{if(swiped){swiped=false;return}
+  if(e.target.closest('#showAll')){tog(true);$('all').scrollIntoView({block:'nearest'});return}
+  if(e.target.closest('button,input,label,a,select,output,.tool'))return;
+  const rc=$('deck').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width;
+  if(x>0.66)go(cur+1);else if(x<0.33)go(cur-1);else{tog(true);$('all').scrollIntoView({block:'nearest'})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(x){}
+  const k=b.dataset.tm;if(TM[k]&&!TM[k].done)delete TM[k];else TM[k]={end:Date.now()+Number(b.dataset.min)*6e4};saveTM();paintTimers()});
+
+const num=['size','hours','room','fridge','hyd','saltp','oil','sugar'];
+document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(!(k in S))return;
+  S[k]=num.includes(k)?Number(t.value):t.value;
+  if(k==='oven')sizes();
+  if(k==='style'){const st=STY[S.style];Object.assign(S,{hyd:st.hyd,saltp:st.salt,oil:st.oil,sugar:st.sugar});setRanges()}
+  if(k==='method'){S.hours=MET[S.method].def;cur=0;setRanges()}
+  calc()});
+document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);calc()}else if(k==='dilY'||k==='actW')tools()});
+$('minus').addEventListener('click',()=>{S.count=Math.max(1,S.count-1);calc()});
+$('plus').addEventListener('click',()=>{S.count=Math.min(30,S.count+1);calc()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
+calc();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller){const t=document.createElement('button');t.className='btn go';t.textContent='New version ready: tap to update';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20';t.onclick=()=>location.reload();document.body.appendChild(t)}})})}).catch(()=>{})})}
+</script>
+</body>
+</html>
