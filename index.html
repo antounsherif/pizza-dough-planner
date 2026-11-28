@@ -303,7 +303,7 @@ header.band::after{height:4px}
   <div class="mk"><button type="button" class="link" data-v="plan">← Back to Dough Plan</button><span id="mkSum"></span></div>
   <div class="now" id="now" aria-live="polite"></div>
   <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
-  <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button></div>
+  <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button> <button type="button" class="btn ghost" id="resetDone" hidden>↺ Reset ticks</button></div>
   <div class="all" id="all"></div>
   <div class="oven" id="ovenTips"></div>
   <section class="log" id="logBox"><h3>How did it go?</h3>
@@ -350,7 +350,8 @@ try{const j=JSON.parse(localStorage.getItem('pdKitchen')||'null');if(j)K={...KDE
 try{const j=JSON.parse(localStorage.getItem('pdPlan')||'null')||old;if(j)S={...DEF,...j}}catch(e){}
 if(!K.ovens.includes(S.oven))S.oven=K.def;
 if(!K.flours.includes(S.flour))S.flour=K.flours[0];
-if(new Date(S.bake)<new Date(Date.now()+S.hours*36e5)){S.bake=local(tmr);S.season=autoSeason}
+const stale=new Date(S.bake).getTime()<Date.now()-12*36e5;
+if(stale){S.bake=local(tmr);S.season=autoSeason}
 const seasonT=s=>s==='summer'?K.summer:s==='winter'?K.winter:s==='box'?K.boxT:S.room;
 const applyRoom=()=>{if(S.season==='box'&&K.box!=='yes')S.season=autoSeason;S.room=seasonT(S.season)};
 applyRoom();
@@ -579,7 +580,7 @@ function paintTimers(){
 function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
 const VMAP={setup:'plan',make:'bake'};
 function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake'].includes(v))v='plan';const m=v==='bake';
-  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;document.body.classList.toggle('make',m);document.body.dataset.v=v;
+  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;document.body.classList.toggle('make',m);document.body.dataset.view=v;
   if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
   for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}window.scrollTo(0,0)}}
@@ -629,8 +630,8 @@ $('plus').addEventListener('click',()=>{S.count=Math.min(30,S.count+1);calc()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
 /* ---------- Bake Day: done ticks, Now card, bake log ---------- */
 let DN={key:'',ks:[]};try{DN=JSON.parse(localStorage.getItem('pdDone')||'null')||DN}catch(e){}
-const isDone=k=>DN.key===BK&&DN.ks.includes(k);
-const setDone=(k,on)=>{if(DN.key!==BK)DN={key:BK,ks:[]};DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}};
+const isDone=k=>DN.ks.includes(k);
+const setDone=(k,on)=>{DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}};
 const nowIdx=()=>{const n=Date.now();let i=EV.findIndex(e=>e.t<=n&&!isDone(e.k));if(i<0)i=EV.findIndex(e=>e.t>n);return i};
 const rel=ms=>{const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60);return h<48?`${h} h ${pad(m%60)} min`:`${Math.floor(h/24)} days ${h%24} h`};
 let nowSig='';
@@ -644,6 +645,7 @@ function nowPanel(){
     $('now').dataset.open=i;h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
     ${nx?`<div class="nx">Then: <b>${esc(nx.title)}</b> at ${fT(nx.t)} ${nx.t>n?'('+rel(nx.t-n)+')':''}</div>`:''}`}
   const ts=$('tabStart');ts.className=e&&e.t<=n?'live':'';ts.textContent=!e?'✓ done':e.t<=n?'● Now':(e.t-n<864e5?'':fD(e.t).split(' ')[0]+' ')+fT(e.t);
+  $('resetDone').hidden=!done;
   h+=`<div class="pbar"><i style="width:${pct}%"></i></div>`;
   const sig=h.replace(/<div class="cd">.*?<\/div>/,'');
   if(!e||e.t>n)delete $('now').dataset.open;
@@ -663,9 +665,14 @@ $('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='P
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
   S={...DEF,...x,bake:local(tmr),season:autoSeason};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
   chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();seasonChips();setRanges();calc();view('plan',true)});
+let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
+  if(!rArm){b.textContent='Tap again to reset';rArm=setTimeout(()=>{rArm=null;b.textContent='↺ Reset ticks'},3000);return}
+  clearTimeout(rArm);rArm=null;b.textContent='↺ Reset ticks';DN={key:'',ks:[]};try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}
+  cur=0;deck(0);nowSig='';nowPanel()});
 stars();logList();
 calc();
-view(location.hash?location.hash.slice(1):(K.setup?'plan':'kitchen'));
+const midBatch=DN.ks.length>0&&!stale;
+view(location.hash?location.hash.slice(1):midBatch?'bake':(K.setup?'plan':'kitchen'));
 }
 </script>
 <script>
