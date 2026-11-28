@@ -668,7 +668,8 @@ view(location.hash?location.hash.slice(1):(K.setup?'plan':'kitchen'));
 }
 </script>
 <script>
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller){const t=document.createElement('button');t.className='btn go';t.textContent='New version ready: tap to update';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:20';t.onclick=()=>location.reload();document.body.appendChild(t)}})})}).catch(()=>{})})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller){const t=document.createElement('button');t.className='btn go';t.textContent='New version ready: tap to update';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:20';t.onclick=()=>{t.textContent='Updating…';(r.waiting||n).postMessage('skip')};document.body.appendChild(t)}})})}).catch(()=>{})})}
 </script>
 </body>
 </html>
