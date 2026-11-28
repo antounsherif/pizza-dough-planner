@@ -8,7 +8,7 @@ Ooni & Gozney pizza dough calculator with AVPN defaults, illustrated step cards 
 3. Open it once while online so it's cached for offline use.
 
 ## Updating
-1. Bump `APP_VERSION` in `index.html` and `VERSION` in `sw.js` to the same value (e.g. `v11` → `v12`).
+1. Bump `APP_VERSION` in `index.html` and `VERSION` in `sw.js` to the next version (e.g. `2.0` → `2.1`, and `v2.0` → `v2.1` in sw.js).
 2. Add release notes at the top of `RELEASES` in `index.html`. They show once as a "What's new" screen.
 3. Open the app while online: tap "New version ready", then see the release notes.
 

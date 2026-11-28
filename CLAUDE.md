@@ -4,7 +4,7 @@ Single-file iPhone home-screen web app (`index.html`), served by GitHub Pages fr
 Owner: Sherif. Pushing to `main` publishes it.
 
 ## Every release (required)
-1. Bump `APP_VERSION` in `index.html` and `VERSION` in `sw.js` to the same new value (v11 → v12 …).
+1. Bump `APP_VERSION` in `index.html` and `VERSION` in `sw.js` to the same new value (2.0 → 2.1 …; sw.js uses 'v' + it, e.g. `v2.1`).
 2. Add an entry at the TOP of `RELEASES` in `index.html`: `{v, date:'D Mon YYYY', title, notes:[[emoji,'one short line'], …]}`.
    Keep it short and friendly; no paragraphs. This drives the "What's new" splash shown once after updating.
 3. Test with Playwright (Chrome at /usr/bin/google-chrome, 390×844 touch viewport), then commit and push.

@@ -711,11 +711,11 @@ $('icsBtn').addEventListener('click',()=>{const b=$('icsBtn'),{text,count}=ics()
   b.textContent=`📅 ${count} steps sent to Calendar`;setTimeout(()=>b.textContent='📅 Add to Calendar',3000)});
 window.__ics=ics;
 /* ---------- What's new splash ----------
-   RELEASE CHECKLIST: bump APP_VERSION here AND VERSION in sw.js to the same value,
+   RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='v11';
+const APP_VERSION='2.0';
 const RELEASES=[
- {v:'v11',date:'29 Nov 2026',title:'A whole new kitchen',notes:[
+ {v:'2.0',date:'29 Nov 2026',title:'A whole new kitchen',notes:[
   ['🍕','New name: Pizzeria da Antoun'],
   ['⚙️','My Kitchen: set your ovens, temps and pantry once'],
   ['🧮','Dough Plan: pick Summer, Winter or Proofing box for each batch'],
@@ -728,12 +728,12 @@ function splash(list){
   if(!list.length)return;const r=list[0],more=list.length-1;
   const notes=list.flatMap(x=>x.notes);
   const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
-  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · ${esc(r.v)}</span><h2>${esc(r.title)}</h2><div class="dt">${esc(r.date)}</div>
+  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(r.v)}</span><h2>${esc(r.title)}</h2><div class="dt">${esc(r.date)}</div>
     <ul>${notes.map((n,i)=>`<li style="animation-delay:${120+i*70}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>
     ${more?`<p class="older">Includes ${more} earlier update${more>1?'s':''} you missed</p>`:''}<button type="button" class="btn">Let's bake 🍕</button></div>`;
   el.querySelector('button').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('button').focus();
 }
-$('verLink').textContent=`What's new · ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(RELEASES.slice(0,1)));
+$('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(RELEASES.slice(0,1)));
 (()=>{let seen=null,used=false;try{seen=localStorage.getItem('pdSeen');used=['pdPlan','pdKitchen','ooniDough2'].some(k=>localStorage.getItem(k))}catch(e){}
   try{localStorage.setItem('pdSeen',APP_VERSION)}catch(e){}
   if(seen===APP_VERSION||(!seen&&!used))return; // up to date, or a brand-new install
