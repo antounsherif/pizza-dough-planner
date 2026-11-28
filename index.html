@@ -139,6 +139,48 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
 @media(max-width:600px){.deckw{grid-template-columns:1fr 1fr}#deck{grid-column:1/-1;order:-1}.nav{justify-self:center}.two{grid-template-columns:minmax(0,1fr)}.panel{padding:16px 14px 4px}.sc{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px}}
 @media(max-width:420px){.sc{grid-template-columns:minmax(0,1fr)}.dgw{max-width:180px}}
 @media(prefers-reduced-motion:no-preference){.ball{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+/* ---- three sections ---- */
+.views button i{font-style:normal;margin-right:6px}
+.kv,.wrap{position:relative;z-index:1}
+body:not([data-v=plan]) .bar{display:none!important}
+.kv{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.kh{font-size:22px;margin:0 0 14px}
+.kwel{background:var(--card);border:1px solid var(--basil);border-left:6px solid var(--basil);border-radius:14px;padding:14px 18px;margin-bottom:18px;box-shadow:0 10px 30px -18px #0005}
+.kact{justify-content:center;margin:22px 0 8px}
+.orow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.orow:first-child{border-top:0}.orow b{flex:1;min-width:8em}
+.orow label.pt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.orow input[type=number]{width:76px}
+.link.sm{font-size:13px;min-height:0;margin:0}
+.kfrom{border-top:1px dashed var(--line);padding-top:12px;margin:0 0 16px}
+#room{margin-top:10px}
+.now{max-width:960px;margin:0 auto 26px;border-radius:20px;padding:22px 24px;background:linear-gradient(135deg,var(--tom),#8f2414);color:#fff;box-shadow:0 22px 44px -24px #000a;position:relative;overflow:hidden}
+.now::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#fff1}
+.now .tag{display:inline-block;font:700 12px "Work Sans";letter-spacing:.12em;text-transform:uppercase;background:#0003;padding:4px 10px;border-radius:999px}
+.now h3{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:10px 0 4px}
+.now .cd{font-family:"Alfa Slab One",serif;font-size:clamp(34px,6vw,56px);line-height:1;margin:6px 0}
+.now p{margin:0;opacity:.92}
+.now .nx{margin-top:14px;padding-top:12px;border-top:1px solid #fff4;font-size:15px;opacity:.9}
+.now .acts .btn{background:#fff;color:var(--tom)}.now .acts .btn.ghost{background:transparent;color:#fff;border-color:#fff8}
+.now .pbar{height:6px;background:#0003;border-radius:3px;margin-top:14px;overflow:hidden}.now .pbar i{display:block;height:100%;background:#fff}
+.btn.dn{background:var(--basil);color:#fff}
+.sc.done{opacity:.75}.sc.done h3::before{content:"✓ ";color:var(--basil)}
+.ov.dn b{color:var(--basil)}
+.log{max-width:960px;margin:22px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.log h3{margin:0 0 10px}
+.log textarea{width:100%;margin-top:10px;font:16px "Work Sans";padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.le{border-top:1px dashed var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.le b{color:var(--yeast);letter-spacing:2px}.le span{flex:1;min-width:12em}.le small{display:block;color:var(--mute)}
+@media(max-width:900px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .views{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;width:auto;max-width:none;border-radius:0;background:var(--ink);padding:6px 6px max(6px,env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px -12px #0008}
+ .views button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px;color:var(--bg);border-radius:14px}
+ .views button i{margin:0;font-size:22px}
+ .views button.on{background:var(--tom);color:#fff}
+ .bar{bottom:calc(66px + env(safe-area-inset-bottom))}
+ header.band{padding-bottom:clamp(56px,8vw,80px)}
+}
 </style>
 </head>
 <body>
@@ -154,36 +196,61 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
   <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
   <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
   <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizza dough planner</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
-  <p>Pick your Ooni or Gozney oven, flour and fermentation. You get gram amounts and illustrated, timed steps that work back from when you want to eat. Neapolitan mode follows the AVPN rules from Naples.</p>
-  <nav class="views" aria-label="Mode"><button type="button" data-v="setup">Set up</button><button type="button" data-v="make">Make dough</button></nav>
+  <p>Set up your kitchen once. Then plan each batch and follow Bake Day step by step, working back from when you want to eat. Neapolitan mode follows the AVPN rules from Naples.</p>
+  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day</button></nav>
 </header>
+
+<main class="kv view" id="vKitchen" hidden>
+  <div class="kwel" id="kWelcome"><b>Set up your kitchen once.</b> These settings rarely change. Every batch in Dough Plan starts from them, and you can still change room temp for a single batch.</div>
+  <div class="kgrid">
+    <section class="panel"><h2 class="kh">🔥 Ovens</h2>
+      <fieldset><legend>Ovens I own <small>tap all that apply</small></legend><div class="chips" id="kOvens"></div></fieldset>
+      <fieldset><legend>Default oven &amp; preheat time</legend><div id="kPre"></div><p class="hint">Bake Day uses the preheat time for your preheat alert.</p></fieldset>
+    </section>
+    <section class="panel"><h2 class="kh">🌡️ Environment</h2>
+      <div class="two">
+        <fieldset><label class="lab" for="kSummer">Summer kitchen <small id="kSummerV"></small></label><input type="range" id="kSummer" data-k="summer" min="14" max="32" step="1"></fieldset>
+        <fieldset><label class="lab" for="kWinter">Winter kitchen <small id="kWinterV"></small></label><input type="range" id="kWinter" data-k="winter" min="10" max="28" step="1"></fieldset>
+      </div>
+      <fieldset><label class="lab" for="kFridge">Fridge temp <small id="kFridgeV"></small></label><input type="range" id="kFridge" data-k="fridge" min="2" max="8" step="1"></fieldset>
+      <fieldset><legend>Proofing box</legend><div class="chips" id="kBox"></div></fieldset>
+      <fieldset id="kBoxTF"><label class="lab" for="kBoxT">Proofing box temp <small id="kBoxTV"></small></label><input type="range" id="kBoxT" data-k="boxT" min="18" max="32" step="1"></fieldset>
+    </section>
+    <section class="panel"><h2 class="kh">🧰 Equipment</h2>
+      <fieldset><legend>How you knead</legend><div class="chips" id="kKnead"></div></fieldset>
+      <fieldset><legend>Your scale reads to</legend><div class="chips" id="kScale"></div><p class="hint">Yeast amounts are often under 1 g. With a whole-gram scale you'll be prompted to dissolve the yeast in water first.</p></fieldset>
+      <fieldset><legend>Launch dusting</legend><div class="chips" id="kDust"></div></fieldset>
+    </section>
+    <section class="panel"><h2 class="kh">🧺 Pantry</h2>
+      <fieldset><legend>Flours I keep <small>shown in Dough Plan</small></legend><div class="chips" id="kFlours"></div></fieldset>
+      <fieldset><legend>Yeast</legend><div class="chips" id="kYeast"></div></fieldset>
+      <fieldset><label class="lab" for="kSalt">Salt</label><select id="kSalt" data-k="salt"></select></fieldset>
+      <fieldset><label class="lab" for="kWater">Water</label><select id="kWater" data-k="water"></select></fieldset>
+    </section>
+  </div>
+  <div class="acts kact"><button class="btn go" type="button" data-v="plan">Plan a batch →</button></div>
+</main>
 
 <main class="wrap view" id="vSetup">
   <form class="panel" id="f" onsubmit="return false">
-    <fieldset><legend>Oven</legend><div class="chips" id="oven"></div></fieldset>
+    <fieldset><label class="lab" for="bake">When do you want to eat?</label><input type="datetime-local" id="bake"></fieldset>
+    <fieldset><legend>Oven <small><button type="button" class="link sm" data-v="kitchen">edit ovens</button></small></legend><div class="chips" id="oven"></div></fieldset>
     <fieldset><legend>Style</legend><div class="chips" id="style"></div><p class="hint" id="styleHint"></p></fieldset>
     <fieldset><legend>Pizza size <small id="ballInfo"></small></legend><div class="chips" id="size"></div></fieldset>
     <fieldset><div class="lab">How many pizzas</div>
       <div class="step"><button type="button" id="minus" aria-label="Fewer">−</button><b id="count">4</b><button type="button" id="plus" aria-label="More">+</button></div></fieldset>
     <fieldset><legend>Fermentation</legend><div class="chips" id="method"></div><p class="hint" id="methodHint"></p></fieldset>
     <fieldset><label class="lab" for="hours">How long it sits (mix → bake) <small id="hoursV"></small></label><input type="range" id="hours"><p class="hint" id="hoursHint"></p></fieldset>
-    <div class="two">
-      <fieldset><label class="lab" for="room">Room temp <small id="roomV"></small></label><input type="range" id="room" min="14" max="32" step="1"></fieldset>
-      <fieldset id="fridgeF"><label class="lab" for="fridge">Fridge temp <small id="fridgeV"></small></label><input type="range" id="fridge" min="2" max="8" step="1"></fieldset>
-    </div>
-    <fieldset><label class="lab" for="bake">When do you want to eat?</label><input type="datetime-local" id="bake"></fieldset>
-    <fieldset><label class="lab" for="flour">Flour</label><select id="flour"></select><p class="hint" id="flourHint"></p></fieldset>
-    <fieldset id="yeastF"><legend>Yeast</legend><div class="chips" id="yeast"></div></fieldset>
-    <fieldset><label class="lab" for="salt">Salt</label><select id="salt"></select></fieldset>
-    <fieldset><label class="lab" for="water">Water</label><select id="water"></select></fieldset>
-    <fieldset><legend>Kneading</legend><div class="chips" id="knead"></div></fieldset>
+    <fieldset><legend>Kitchen today <small id="roomV"></small></legend><div class="chips" id="season"></div>
+      <input type="range" id="room" min="10" max="32" step="1" aria-label="Room temperature for this batch"><p class="hint" id="roomHint"></p></fieldset>
+    <fieldset><label class="lab" for="flour">Flour <small><button type="button" class="link sm" data-v="kitchen">edit pantry</button></small></label><select id="flour"></select><p class="hint" id="flourHint"></p></fieldset>
     <fieldset><label class="lab" for="hyd">Hydration <small id="hydV"></small></label><input type="range" id="hyd" min="55" max="80" step="1"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="saltp">Salt % of flour <small id="saltpV"></small></label><input type="range" id="saltp" min="1.5" max="3.6" step="0.1"></fieldset>
       <fieldset><label class="lab" for="oil">Olive oil % <small id="oilV"></small></label><input type="range" id="oil" min="0" max="5" step="0.5"></fieldset>
     </div>
     <fieldset><label class="lab" for="sugar">Sugar / honey % <small id="sugarV"></small></label><input type="range" id="sugar" min="0" max="3" step="0.5"><p class="hint">Helps browning at New York temperatures. AVPN rules: never add fat or sugar to Neapolitan dough.</p></fieldset>
-    <fieldset><legend>Launch dusting</legend><div class="chips" id="dust"></div></fieldset>
+    <p class="hint kfrom" id="kFrom"></p>
   </form>
 
   <section class="ticket" aria-live="polite">
@@ -193,22 +260,29 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
     <table class="ing" id="ing"></table>
     <div class="tot"><span>Total dough</span><span id="tot"></span></div>
     <ul class="warns" id="warns"></ul>
-    <div class="acts"><button class="btn go" type="button" data-v="make">Make dough →</button><button class="btn ghost" type="button" id="copy">Copy recipe &amp; steps</button></div>
+    <div class="acts"><button class="btn go" type="button" data-v="bake">Go to Bake Day →</button><button class="btn ghost" type="button" id="copy">Copy recipe &amp; steps</button></div>
   </section>
 </main>
 
 <section class="band tl view" id="vMake" hidden>
-  <div class="mk"><button type="button" class="link" data-v="setup">← Back to setup</button><span id="mkSum"></span></div>
+  <div class="mk"><button type="button" class="link" data-v="plan">← Back to Dough Plan</button><span id="mkSum"></span></div>
+  <div class="now" id="now" aria-live="polite"></div>
   <h2>Step by step</h2>
-  <p>Tap the right side of a card (or swipe left) for the next step, the left side to go back, the middle to see every step.</p>
+  <p>Tap the right side of a card (or swipe left) for the next step, the left side to go back, the middle to see every step. Tick each step off as you go.</p>
   <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
   <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button></div>
   <div class="all" id="all"></div>
   <div class="oven" id="ovenTips"></div>
+  <section class="log" id="logBox"><h3>How did it go?</h3>
+    <div class="chips" id="stars"></div>
+    <textarea id="logNote" rows="3" placeholder="Notes for next time: rise, texture, char, what you'd change…"></textarea>
+    <div class="acts"><button type="button" class="btn go" id="logSave">Save to bake log</button></div>
+    <div id="logList"></div>
+  </section>
   <p class="foot">Sources: Neapolitan ratios, mixing order, ball weights, kneading times and oven temperatures come from the AVPN International Regulations (<a href="https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf">Disciplinare 2024</a>) and the AVPN <a href="https://www.pizzanapoletana.org/en/ricetta_pizza_napoletana">official recipe</a>. Yeast amounts follow the AVPN yeast table (1.5 g fresh per litre of water for 8 h at 23°C, 0.3 g for 24 h) and its note that small batches need relatively more yeast. Fridge, poolish, biga and New York timings are standard home practice; AVPN doesn't regulate them. Go by how the dough looks and feels, not just the clock.</p>
 </section>
 
-<div class="bar" id="bar"><span id="barTxt"></span><button type="button" class="btn go" data-v="make">Make dough →</button></div>
+<div class="bar" id="bar"><span id="barTxt"></span><button type="button" class="btn go" data-v="bake">Bake Day →</button></div>
 
 <script>
 {
@@ -231,20 +305,56 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=n=>String(n).padStart(2,'0');
 const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const tmr=new Date();tmr.setDate(tmr.getDate()+2);tmr.setHours(18,0,0,0);
-const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,room:20,fridge:4,bake:local(tmr),flour:'cpizz',yeast:'instant',salt:'sea',water:'tap',knead:'hand',hyd:60,saltp:3.0,oil:0,sugar:0,dust:'semo'};
-let S={...DEF};
-try{const j=JSON.parse(localStorage.getItem('ooniDough2')||'null');if(j)S={...DEF,...j}}catch(e){}
-if(new Date(S.bake)<new Date(Date.now()+S.hours*36e5))S.bake=local(tmr);
+/* Batch settings (Dough Plan) */
+const mo=new Date().getMonth()+1,autoSeason=(mo>=10||mo<=3)?'summer':'winter'; // southern hemisphere (NZ)
+const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,season:autoSeason,room:20,bake:local(tmr),flour:'cpizz',hyd:60,saltp:3.0,oil:0,sugar:0};
+/* Kitchen settings (My Kitchen): set once, rarely change */
+const KDEF={ovens:['koda16'],def:'koda16',pre:{},summer:22,winter:17,fridge:4,box:'no',boxT:24,knead:'hand',scale:'1',dust:'semo',flours:['cpizz','bread'],yeast:'instant',salt:'sea',water:'tap',setup:false};
+let S={...DEF},K={...KDEF,pre:{}};
+let old=null;try{old=JSON.parse(localStorage.getItem('ooniDough2')||'null')}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('pdKitchen')||'null');if(j)K={...KDEF,...j}
+  else if(old){for(const k of ['fridge','knead','dust','yeast','salt','water'])if(old[k]!=null)K[k]=old[k];
+    if(old.oven){K.ovens=[old.oven];K.def=old.oven}if(old.flour&&!K.flours.includes(old.flour))K.flours.unshift(old.flour)}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('pdPlan')||'null')||old;if(j)S={...DEF,...j}}catch(e){}
+if(!K.ovens.includes(S.oven))S.oven=K.def;
+if(!K.flours.includes(S.flour))S.flour=K.flours[0];
+if(new Date(S.bake)<new Date(Date.now()+S.hours*36e5)){S.bake=local(tmr);S.season=autoSeason}
+const seasonT=s=>s==='summer'?K.summer:s==='winter'?K.winter:s==='box'?K.boxT:S.room;
+const applyRoom=()=>{if(S.season==='box'&&K.box!=='yes')S.season=autoSeason;S.room=seasonT(S.season)};
+applyRoom();
+const save=()=>{try{localStorage.setItem('pdPlan',JSON.stringify(S));localStorage.setItem('pdKitchen',JSON.stringify(K))}catch(e){}};
 
 const chips=(key,list)=>{$(key).innerHTML=list.map(o=>`<label class="chip"><input type="radio" name="${key}" value="${o.id}" ${String(S[key])===String(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')};
 const sel=(id,list)=>{$(id).innerHTML=list.map(o=>`<option value="${o.id}" ${S[id]===o.id?'selected':''}>${esc(o.n)}</option>`).join('')};
-const oven=()=>OV.find(o=>o.id===S.oven);
+const oven=()=>{const o=OV.find(o=>o.id===S.oven)||OV[0];return{...o,pre:Number(K.pre[o.id])||o.pre}};
 const sizes=()=>{const m=oven().max;if(S.size>m)S.size=m;chips('size',[10,12,14,16,18].filter(s=>s<=m).map(s=>({id:s,n:`${s}″ · ${Math.round(s*2.54)} cm`})))};
-chips('oven',OV);$('oven').innerHTML=['Ooni','Gozney'].map(b=>`<div class="brand">${b}</div>`+OV.filter(o=>o.b===b).map(o=>`<label class="chip"><input type="radio" name="oven" value="${o.id}" ${S.oven===o.id?'checked':''}><span>${esc(o.n)}</span></label>`).join('')).join('');chips('style',opts(STY));chips('method',opts(MET));chips('yeast',opts(YT));chips('knead',opts(KN));chips('dust',opts(DUST));sizes();
-sel('flour',FL);sel('salt',SALT);sel('water',WATER);
-const R=['hours','room','fridge','hyd','saltp','oil','sugar'];
+const planOvens=()=>{if(!K.ovens.includes(S.oven))S.oven=K.def;$('oven').innerHTML=OV.filter(o=>K.ovens.includes(o.id)).map(o=>`<label class="chip"><input type="radio" name="oven" value="${o.id}" ${S.oven===o.id?'checked':''}><span>${esc(o.b+' '+o.n)}</span></label>`).join('');sizes()};
+const planFlours=()=>{if(!K.flours.includes(S.flour))S.flour=K.flours[0];sel('flour',FL.filter(f=>K.flours.includes(f.id)))};
+const seasonChips=()=>chips('season',[{id:'summer',n:`☀️ Summer ${K.summer}°C`},{id:'winter',n:`❄️ Winter ${K.winter}°C`},...(K.box==='yes'?[{id:'box',n:`📦 Proofing box ${K.boxT}°C`}]:[]),{id:'custom',n:'Custom'}]);
+chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();seasonChips();
+const R=['hours','room','hyd','saltp','oil','sugar'];
 const setRanges=()=>{const m=MET[S.method];S.hours=Math.min(m.max,Math.max(m.min,S.hours));$('hours').min=m.min;$('hours').max=m.max;$('hours').step=S.method==='cold'?6:1;R.forEach(k=>$(k).value=S[k]);$('bake').value=S.bake};
 setRanges();
+
+/* ---------- My Kitchen ---------- */
+const kchips=(el,key,list,multi)=>{$(el).innerHTML=list.map(o=>`<label class="chip"><input type="${multi?'checkbox':'radio'}" name="k_${key}" data-k="${key}" value="${o.id}" ${multi?(K[key].includes(o.id)?'checked':''):(String(K[key])===String(o.id)?'checked':'')}><span>${esc(o.n)}</span></label>`).join('')};
+const ksel=(el,key,list)=>{$(el).innerHTML=list.map(o=>`<option value="${o.id}" ${K[key]===o.id?'selected':''}>${esc(o.n)}</option>`).join('')};
+function kitchen(){
+  $('kOvens').innerHTML=['Ooni','Gozney'].map(b=>`<div class="brand">${b}</div>`+OV.filter(o=>o.b===b).map(o=>`<label class="chip"><input type="checkbox" data-k="ovens" value="${o.id}" ${K.ovens.includes(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')).join('');
+  if(!K.ovens.includes(K.def))K.def=K.ovens[0];
+  $('kPre').innerHTML=K.ovens.map(id=>{const o=OV.find(x=>x.id===id);return`<div class="orow"><label class="chip"><input type="radio" name="k_def" data-k="def" value="${id}" ${K.def===id?'checked':''}><span>${K.def===id?'★ Default':'Set default'}</span></label><b>${esc(o.b+' '+o.n)}</b><label class="pt">Preheat <input type="number" data-pre="${id}" min="10" max="90" step="5" value="${Number(K.pre[id])||o.pre}"> min</label></div>`}).join('');
+  kchips('kBox','box',[{id:'no',n:'No'},{id:'yes',n:'Yes, I have one'}]);
+  kchips('kKnead','knead',opts(KN));
+  kchips('kScale','scale',[{id:'1',n:'1 g'},{id:'0.1',n:'0.1 g'},{id:'0.01',n:'0.01 g (pocket scale)'}]);
+  kchips('kDust','dust',opts(DUST));
+  kchips('kFlours','flours',FL,true);
+  kchips('kYeast','yeast',opts(YT));
+  ksel('kSalt','salt',SALT);ksel('kWater','water',WATER);
+  for(const [id,k] of [['kSummer','summer'],['kWinter','winter'],['kFridge','fridge'],['kBoxT','boxT']]){$(id).value=K[k];$(id+'V').textContent=K[k]+'°C'}
+  $('kBoxTF').style.display=K.box==='yes'?'':'none';
+  $('kWelcome').hidden=K.setup;
+}
+kitchen();
 
 /* ---------- diagrams ---------- */
 const V=b=>`<svg class="dg" viewBox="0 0 120 96" aria-hidden="true">${b}</svg>`;
@@ -280,9 +390,11 @@ const fT=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const fD=d=>d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const dur=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
-let lastText='',C={},EV=[],cur=0;
+let lastText='',C={},EV=[],cur=0,BK='';
 
+const merged=()=>({...S,fridge:K.fridge,knead:K.knead,dust:K.dust,yeast:K.yeast,salt:K.salt,water:K.water});
 function calc(){
+  const S=merged();
   const st=STY[S.style],ov=oven(),fl=FL.find(f=>f.id===S.flour),sa=SALT.find(s=>s.id===S.salt),yt=YT[S.yeast],kn=KN[S.knead];
   const h=S.hyd/100,sp=S.saltp/100,op=S.oil/100,sg=S.sugar/100;
   const ballW=st.ball[S.size],total=ballW*S.count*1.02;
@@ -330,6 +442,9 @@ function calc(){
   if(!st.avpn&&S.style!=='ny'&&S.sugar>0)w.push('Sugar at 400°C+ will scorch the base.');
   if(S.style==='ny'&&ov.max<14)w.push(`The ${ov.n} caps at 12″, so this is a small NY pie. Bake on a low flame.`);
   if(S.room>=27&&!cold)w.push('Warm kitchen: dough can over-proof fast. Watch it, not just the clock.');
+  const tiny=Math.min(...[pre?py:yeast].filter(x=>x>0),99);
+  if(!sour&&tiny<1&&K.scale==='1')w.push(`Your scale reads whole grams but you need ${g(tiny)} g of yeast. Use the dissolve trick in the yeast step, or a 0.01 g pocket scale.`);
+  if(!sour&&tiny<0.1&&K.scale==='0.1')w.push(`${g(tiny)} g of yeast is below what a 0.1 g scale can weigh. Use the dissolve trick in the yeast step.`);
   if(S.water==='hard'&&sour)w.push('Chlorinated water can slow a starter: let it stand 1 h or use filtered water.');
 
   /* ---------- steps ---------- */
@@ -343,7 +458,7 @@ function calc(){
   add(t,{k:'w',dg:'jug',title:'Weigh the water',amts:[['water',fW,A.water]],body:`Water goes in first (AVPN order). Aim for about ${wt}°C${st.avpn?'; AVPN works with water at 16–22°C':''}. A cooler dough ferments more evenly.`,src:st.avpn?'AVPN: start with the water':''});
   add(t+=2*M,{k:'s',dg:'salt',title:'Dissolve the salt',amts:[['salt',salt,A.salt]],body:`Stir the ${sa.n.toLowerCase()} into the water until it disappears${S.salt==='coarse'||S.salt==='flaky'?' (coarse grains take a minute)':''}. Keep salt and yeast from sitting together for more than 5 minutes; salt damages yeast cells.`,src:'AVPN: dissolve the salt in the water'});
   add(t+=2*M,{k:'f1',dg:'flour10',title:'Add 10% of the flour',amts:[['flour',fF*0.1,g(FA*0.1)+' g']],body:'Mix this first bit of flour into the salty water to make a thin slurry. It protects the yeast from the salt.',src:'AVPN: add 10% of the flour, then the yeast'});
-  const ystep=sour?{title:'Add the starter',amts:[['active starter',starter,A.starter]],body:'Break the starter into the slurry and stir until dispersed.',dg:'jar'}:pre?{title:`Add the ${S.method}`,amts:[[S.method,pf+pw+py,A.none]],body:`Tear the ${S.method} into pieces and work it into the slurry.`,dg:'jar'}:{title:'Add the yeast',amts:[[yname,yeast,A.yeast]],body:`${yeastAmt} the ${yname} into the slurry and stir. ${S.yeast==='active'?'Active dry works best dissolved in a little of the recipe water for 5 minutes first.':''}`,dg:S.yeast==='fresh'?'yeastFresh':'yeastDry',tool:!sour&&!pre&&yeast<1?'dil':''};
+  const ystep=sour?{title:'Add the starter',amts:[['active starter',starter,A.starter]],body:'Break the starter into the slurry and stir until dispersed.',dg:'jar'}:pre?{title:`Add the ${S.method}`,amts:[[S.method,pf+pw+py,A.none]],body:`Tear the ${S.method} into pieces and work it into the slurry.`,dg:'jar'}:{title:'Add the yeast',amts:[[yname,yeast,A.yeast]],body:`${yeastAmt} the ${yname} into the slurry and stir. ${S.yeast==='active'?'Active dry works best dissolved in a little of the recipe water for 5 minutes first.':''}`,dg:S.yeast==='fresh'?'yeastFresh':'yeastDry',tool:!sour&&!pre&&yeast<(K.scale==='0.01'?0.05:1)?'dil':''};
   add(t+=2*M,{k:'y',...ystep});
   const fRest=fF*0.9;
   add(t+=2*M,{k:'f2',dg:'flour',title:'Add the rest of the flour gradually',min:10,amts:[['flour',fRest,g(FA*0.9)+' g'],...(sugar>0?[['sugar',sugar,A.zero]]:[])],body:`Add the flour a handful at a time over about 10 minutes until the dough comes together and pulls away from the bowl: the "dough point".${S.hyd>=68?' At this hydration, hold back ~5% of the water and drizzle it in as it comes together.':''}`,src:'AVPN: add flour over ~10 min until the dough point'});
@@ -372,12 +487,13 @@ function calc(){
 
   /* ---------- render ---------- */
   $('ballInfo').textContent=`${ballW} g balls`;$('count').textContent=S.count;
-  $('hoursV').textContent=S.hours+' h';$('roomV').textContent=S.room+'°C';$('fridgeV').textContent=S.fridge+'°C';
+  $('hoursV').textContent=S.hours+' h';$('roomV').textContent=S.room+'°C';
+  $('roomHint').textContent=S.season==='custom'?'Custom for this batch only. Your kitchen settings stay the same.':'From My Kitchen. Drag the slider to override it for this batch.';
+  $('kFrom').textContent=`From My Kitchen: ${YT[S.yeast].n.toLowerCase()} yeast · ${SALT.find(x=>x.id===S.salt).n.toLowerCase()} · ${KN[S.knead].n.toLowerCase()} · fridge ${S.fridge}°C · ${ov.n} preheat ${ov.pre} min.`;
   $('hydV').textContent=S.hyd+'%';$('saltpV').textContent=S.saltp.toFixed(1)+'%';$('oilV').textContent=S.oil+'%';$('sugarV').textContent=S.sugar+'%';
   $('styleHint').textContent=st.h;$('methodHint').textContent=MET[S.method].h;
-  $('hoursHint').textContent=cold?`${bulkH} h bulk, ~${Math.max(S.hours-bulkH-temper,1)} h in the fridge, ${temper} h back at room temp.`:pre?`Final dough time, after a ${pt} h ${S.method}.`:'';
+  $('hoursHint').textContent=cold?`${bulkH} h bulk, ~${Math.max(S.hours-bulkH-temper,1)} h in the fridge at ${S.fridge}°C, ${temper} h back at room temp.`:pre?`Final dough time, after a ${pt} h ${S.method}.`:'';
   $('flourHint').textContent=fl.t;
-  $('fridgeF').style.display=cold?'':'none';$('yeastF').style.display=sour?'none':'';
   const ok=st.avpn&&!w.some(x=>x.startsWith('AVPN')||x.includes('AVPN'));
   $('badge').textContent=st.avpn?(ok?'Within AVPN rules':'Neapolitan, outside AVPN rules'):'Home style (not AVPN)';$('badge').className='badge'+(ok?'':' off');
   const st0=ev[0].t;$('startT').textContent=fT(st0);$('startD').textContent=fD(st0);
@@ -392,10 +508,10 @@ function calc(){
   $('mkSum').textContent=`${S.count} × ${S.size}″ ${st.n} · ${MET[S.method].n} · ${ov.n}`;
   $('barTxt').textContent=`Start ${fT(st0)} ${fD(st0)} · Flour ${g(F)} g · Water ${g(W)} g`;
   lastText=`PIZZA DOUGH: ${S.count} × ${S.size}″ ${st.n} (${ov.n})\n${MET[S.method].n}, ${S.hours} h · ${S.hyd}% hydration\n\n`+(preRows?`${S.method.toUpperCase()}:\n`+preRows.map(x=>`- ${x[0]}: ${g(x[1])} g`).join('\n')+'\n\nFINAL DOUGH:\n':'')+rows.map(x=>`- ${x[0]}: ${g(x[1])} g${x[2]?' ('+x[2]+')':''}`).join('\n')+`\nTotal: ${Math.round(total)} g\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}${e.amts.length?' ['+e.amts.map(a=>g(a[1])+' g '+a[0]).join(', ')+']':''}\n   ${e.body}`).join('\n');
-  try{localStorage.setItem('ooniDough2',JSON.stringify(S))}catch(e){}
+  save();BK=S.bake+'|'+S.method+'|'+S.hours+'|'+S.count;nowPanel();
 }
 
-function card(e,i){return `<article class="sc${e.pre?' pre':''}"><div class="dgw">${DG[e.dg]}</div><div>
+function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div>
     <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
     <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
     <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}<p>${esc(e.body)}</p>
@@ -403,13 +519,14 @@ function card(e,i){return `<article class="sc${e.pre?' pre':''}"><div class="dgw
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
     ${e.tool==='ball'?`<div class="tool"><label>Your dough actually weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
     ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
+    <div class="acts"><button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div>
     <button type="button" class="link" id="showAll">See all steps</button>
   </div></article>`}
 function deck(dir){
   const e=EV[cur];$('deck').innerHTML=card(e,cur);
   const c=$('deck').firstElementChild;if(dir)c.classList.add(dir>0?'fn':'fp');
   $('prev').disabled=cur===0;$('next').disabled=cur===EV.length-1;
-  $('all').innerHTML=EV.map((x,i)=>`<button type="button" class="ov${i===cur?' cur':''}" data-go="${i}"><b>${i+1}</b><span>${esc(x.title)}<small>${fD(x.t)} · ${fT(x.t)}</small></span><em data-tk2="${x.k}"></em></button>`).join('');
+  $('all').innerHTML=EV.map((x,i)=>`<button type="button" class="ov${i===cur?' cur':''}${isDone(x.k)?' dn':''}" data-go="${i}"><b>${isDone(x.k)?'✓':i+1}</b><span>${esc(x.title)}<small>${fD(x.t)} · ${fT(x.t)}</small></span><em data-tk2="${x.k}"></em></button>`).join('');
   tools();paintTimers();
 }
 const go=i=>{if(i<0||i>=EV.length||i===cur)return;const d=i>cur?1:-1;cur=i;deck(d)};
@@ -429,16 +546,18 @@ function paintTimers(){
     b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':''}
 }
 function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
-function view(v,push){const m=v==='make';$('vSetup').hidden=m;$('vMake').hidden=!m;document.body.classList.toggle('make',m);
+const VMAP={setup:'plan',make:'bake'};
+function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake'].includes(v))v='plan';const m=v==='bake';
+  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;document.body.classList.toggle('make',m);document.body.dataset.v=v;
+  if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
   for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}window.scrollTo(0,0)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v,true)});
-addEventListener('hashchange',()=>view(location.hash==='#make'?'make':'setup'));
-view(location.hash==='#make'?'make':'setup');
+addEventListener('hashchange',()=>view(location.hash.slice(1)));
 let TH='dark';try{TH=localStorage.getItem('pdTheme')||'dark'}catch(e){}
 const theme=t=>{TH=t;document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('pdTheme',t)}catch(e){}};
 theme(TH);$('themeBtn').addEventListener('click',()=>theme(TH==='dark'?'light':'dark'));
-const tick=setInterval(()=>{paintTimers();paintAll()},500);
+const tick=setInterval(()=>{paintTimers();paintAll();nowPanel()},500);
 $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 const tog=on=>{$('all').classList.toggle('on',on);$('allBtn').textContent=on?'Hide all steps':'See all steps'};
@@ -456,22 +575,69 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(x){}
   const k=b.dataset.tm;if(TM[k]&&!TM[k].done)delete TM[k];else TM[k]={end:Date.now()+Number(b.dataset.min)*6e4};saveTM();paintTimers()});
 
-const num=['size','hours','room','fridge','hyd','saltp','oil','sugar'];
-document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(!(k in S))return;
+function kChanged(){K.setup=true;if(!K.ovens.length)K.ovens=[K.def||'koda16'];if(!K.flours.length)K.flours=['cpizz'];
+  kitchen();planOvens();planFlours();applyRoom();seasonChips();setRanges();calc()}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.pre){K.pre[t.dataset.pre]=clamp(Number(t.value)||0,5,120);kChanged();return}
+  if(t.dataset.k){const k=t.dataset.k;
+    if(Array.isArray(K[k])){const set=new Set(K[k]);t.checked?set.add(t.value):set.delete(t.value);K[k]=[...set]}
+    else K[k]=typeof KDEF[k]==='number'?Number(t.value):t.value;
+    kChanged();return}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.type==='range'){K[t.dataset.k]=Number(t.value);$(t.id+'V').textContent=t.value+'°C';if(['summer','winter','boxT'].includes(t.dataset.k)){applyRoom();seasonChips();setRanges();calc()}}});
+const num=['size','hours','room','hyd','saltp','oil','sugar'];
+document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.dataset.k||t.dataset.pre||!(k in S))return;
   S[k]=num.includes(k)?Number(t.value):t.value;
   if(k==='oven')sizes();
   if(k==='style'){const st=STY[S.style];Object.assign(S,{hyd:st.hyd,saltp:st.salt,oil:st.oil,sugar:st.sugar});setRanges()}
   if(k==='method'){S.hours=MET[S.method].def;cur=0;setRanges()}
+  if(k==='season'){applyRoom();setRanges()}
   calc()});
-document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);calc()}else if(k==='dilY'||k==='actW')tools()});
+document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);if(k==='room'){S.season='custom';seasonChips()}calc()}else if(k==='dilY'||k==='actW')tools()});
 $('minus').addEventListener('click',()=>{S.count=Math.max(1,S.count-1);calc()});
 $('plus').addEventListener('click',()=>{S.count=Math.min(30,S.count+1);calc()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
+/* ---------- Bake Day: done ticks, Now card, bake log ---------- */
+let DN={key:'',ks:[]};try{DN=JSON.parse(localStorage.getItem('pdDone')||'null')||DN}catch(e){}
+const isDone=k=>DN.key===BK&&DN.ks.includes(k);
+const setDone=(k,on)=>{if(DN.key!==BK)DN={key:BK,ks:[]};DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}};
+const nowIdx=()=>{const n=Date.now();let i=EV.findIndex(e=>e.t<=n&&!isDone(e.k));if(i<0)i=EV.findIndex(e=>e.t>n);return i};
+const rel=ms=>{const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60);return h<48?`${h} h ${pad(m%60)} min`:`${Math.floor(h/24)} days ${h%24} h`};
+let nowSig='';
+function nowPanel(){
+  if(!EV.length||!$('now'))return;
+  const n=Date.now(),i=nowIdx(),e=EV[i],done=EV.filter(x=>isDone(x.k)).length,pct=Math.round(done/EV.length*100);
+  let h;
+  if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate this bake below so you can repeat (or fix) it next time.</p>`}
+  else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${rel(e.t-n)}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
+  else{const late=n-e.t>15*6e4;const nx=EV.slice(i+1).find(x=>!isDone(x.k));
+    h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
+    <div class="acts"><button type="button" class="btn" data-done="${e.k}">Mark done ✓</button><button type="button" class="btn ghost" data-open="${i}">Open step</button></div>
+    ${nx?`<div class="nx">Then: <b>${esc(nx.title)}</b> at ${fT(nx.t)} ${nx.t>n?'('+rel(nx.t-n)+')':''}</div>`:''}`}
+  h+=`<div class="pbar"><i style="width:${pct}%"></i></div>`;
+  const sig=h.replace(/<div class="cd">.*?<\/div>/,'');
+  if(sig!==nowSig||!e||e.t>n){$('now').innerHTML=h;nowSig=sig}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b){const k=b.dataset.done,on=!isDone(k);setDone(k,on);
+    const j=EV.findIndex(x=>x.k===k);if(on&&j===cur&&cur<EV.length-1){cur++;deck(1)}else deck(0);nowSig='';nowPanel();return}
+  const o=e.target.closest('[data-open]');if(o){go(Number(o.dataset.open));$('deckw').scrollIntoView({block:'start',behavior:'smooth'})}});
+
+let LOG=[],star=0;try{LOG=JSON.parse(localStorage.getItem('pdLog')||'[]')}catch(e){}
+const stars=()=>{$('stars').innerHTML=[1,2,3,4,5].map(n=>`<label class="chip"><input type="radio" name="star" value="${n}" ${star===n?'checked':''}><span>${'★'.repeat(n)}</span></label>`).join('')};
+const logList=()=>{$('logList').innerHTML=LOG.length?LOG.map((x,i)=>`<div class="le"><b>${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</b><span>${esc(x.sum)}<small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></span><button type="button" class="btn ghost" data-reuse="${i}">Reuse plan</button></div>`).join(''):'<p class="hint">No bakes logged yet.</p>'};
+document.addEventListener('change',e=>{if(e.target.name==='star')star=Number(e.target.value)});
+$('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='Pick a star rating first';setTimeout(()=>$('logSave').textContent='Save to bake log',1800);return}
+  LOG.unshift({date:fD(new Date(S.bake)),sum:$('mkSum').textContent,stars:star,note:$('logNote').value.trim(),S:{...S}});LOG=LOG.slice(0,30);
+  try{localStorage.setItem('pdLog',JSON.stringify(LOG))}catch(e){}star=0;$('logNote').value='';stars();logList();$('logSave').textContent='Saved ✓';setTimeout(()=>$('logSave').textContent='Save to bake log',1800)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
+  S={...DEF,...x,bake:local(tmr),season:autoSeason};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
+  chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();seasonChips();setRanges();calc();view('plan',true)});
+stars();logList();
 calc();
+view(location.hash?location.hash.slice(1):(K.setup?'plan':'kitchen'));
 }
 </script>
 <script>
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller){const t=document.createElement('button');t.className='btn go';t.textContent='New version ready: tap to update';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20';t.onclick=()=>location.reload();document.body.appendChild(t)}})})}).catch(()=>{})})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller){const t=document.createElement('button');t.className='btn go';t.textContent='New version ready: tap to update';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:20';t.onclick=()=>location.reload();document.body.appendChild(t)}})})}).catch(()=>{})})}
 </script>
 </body>
 </html>
