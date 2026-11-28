@@ -8,12 +8,15 @@ Ooni & Gozney pizza dough calculator with AVPN defaults, illustrated step cards 
 3. Open it once while online so it's cached for offline use.
 
 ## Updating
-1. Replace the changed files in this repo.
-2. In `sw.js`, bump `VERSION` (e.g. `v1` → `v2`).
-3. Open the app while online: a "New version ready" button appears; tap it.
+1. Bump `APP_VERSION` in `index.html` and `VERSION` in `sw.js` to the same value (e.g. `v11` → `v12`).
+2. Add release notes at the top of `RELEASES` in `index.html`. They show once as a "What's new" screen.
+3. Open the app while online: tap "New version ready", then see the release notes.
+
+See `CLAUDE.md` for the full checklist.
 
 ## Files
 - `index.html`: the whole app
 - `manifest.webmanifest`: app name, icon, full-screen mode
 - `sw.js`: offline cache and update check
+- `CLAUDE.md`: release checklist and design rules
 - `icons/`: chef logo icons

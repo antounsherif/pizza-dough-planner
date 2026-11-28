@@ -213,6 +213,20 @@ header.band::after{height:4px}
  .allbar{margin:10px 0}
 }
 @media(max-width:420px){.sc{grid-template-columns:64px minmax(0,1fr)}.dgw{max-width:none}}
+/* ---- What's new splash ---- */
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 80% at 50% 0%,#c8341f 0%,#5a1a10 45%,#0a0807 100%);color:#fff;overflow-y:auto}
+.splash .sp{width:min(100%,460px);text-align:center}
+.splash .logo{width:96px;margin:0 auto 10px;display:block}
+.splash .ver{display:inline-block;font:700 12px "Work Sans";letter-spacing:.14em;text-transform:uppercase;background:#0004;padding:5px 12px;border-radius:999px}
+.splash h2{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(28px,7vw,40px);line-height:1.1;margin:12px 0 4px}
+.splash .dt{opacity:.75;font-size:14px;margin-bottom:16px}
+.splash ul{list-style:none;margin:0 0 20px;padding:0;text-align:left;display:grid;gap:8px}
+.splash li{display:flex;gap:12px;align-items:center;background:#ffffff14;border:1px solid #ffffff22;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.35}
+.splash li i{font-style:normal;font-size:22px;flex:none;width:28px;text-align:center}
+.splash .older{opacity:.7;font-size:13px;margin:-8px 0 14px}
+.splash .btn{background:#fff;color:#c8341f;font-size:17px;padding:14px 28px;border-radius:999px;box-shadow:0 12px 30px -12px #000a}
+@media(prefers-reduced-motion:no-preference){.splash{animation:spIn .35s ease-out}.splash li{animation:spLi .45s ease-out both}@keyframes spIn{from{opacity:0}}@keyframes spLi{from{opacity:0;transform:translateY(10px)}}}
+.verlink{display:block;margin:4px auto 0;text-align:center;color:var(--mute);font-size:13px;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
 /* no explanatory paragraphs: the UI speaks for itself */
 .hint,.kwel,.foot,.kfrom,.src{display:none!important}
 .now{cursor:pointer}
@@ -265,6 +279,7 @@ header.band::after{height:4px}
     </section>
   </div>
   <div class="acts kact"><button class="btn go" type="button" data-v="plan">Plan a batch →</button></div>
+  <button type="button" class="verlink" id="verLink"></button>
 </main>
 
 <main class="wrap view" id="vSetup">
@@ -695,6 +710,34 @@ $('icsBtn').addEventListener('click',()=>{const b=$('icsBtn'),{text,count}=ics()
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   b.textContent=`📅 ${count} steps sent to Calendar`;setTimeout(()=>b.textContent='📅 Add to Calendar',3000)});
 window.__ics=ics;
+/* ---------- What's new splash ----------
+   RELEASE CHECKLIST: bump APP_VERSION here AND VERSION in sw.js to the same value,
+   then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
+const APP_VERSION='v11';
+const RELEASES=[
+ {v:'v11',date:'29 Nov 2026',title:'A whole new kitchen',notes:[
+  ['🍕','New name: Pizzeria da Antoun'],
+  ['⚙️','My Kitchen: set your ovens, temps and pantry once'],
+  ['🧮','Dough Plan: pick Summer, Winter or Proofing box for each batch'],
+  ['🔥','Bake Day: a "Do this now" card, and ticks that stay until you reset'],
+  ['📅','Add to Calendar: an alert for every step, even days ahead'],
+  ['⭐','Bake log: rate each bake and reuse a good plan'],
+  ['🛠️','Fixed the step arrows, header spacing and slow updates']]}
+];
+function splash(list){
+  if(!list.length)return;const r=list[0],more=list.length-1;
+  const notes=list.flatMap(x=>x.notes);
+  const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
+  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · ${esc(r.v)}</span><h2>${esc(r.title)}</h2><div class="dt">${esc(r.date)}</div>
+    <ul>${notes.map((n,i)=>`<li style="animation-delay:${120+i*70}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>
+    ${more?`<p class="older">Includes ${more} earlier update${more>1?'s':''} you missed</p>`:''}<button type="button" class="btn">Let's bake 🍕</button></div>`;
+  el.querySelector('button').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('button').focus();
+}
+$('verLink').textContent=`What's new · ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(RELEASES.slice(0,1)));
+(()=>{let seen=null,used=false;try{seen=localStorage.getItem('pdSeen');used=['pdPlan','pdKitchen','ooniDough2'].some(k=>localStorage.getItem(k))}catch(e){}
+  try{localStorage.setItem('pdSeen',APP_VERSION)}catch(e){}
+  if(seen===APP_VERSION||(!seen&&!used))return; // up to date, or a brand-new install
+  const i=RELEASES.findIndex(r=>r.v===seen);splash(RELEASES.slice(0,i<0?RELEASES.length:i).slice(0,3))})();
 stars();logList();
 calc();
 const midBatch=DN.ks.length>0&&!stale;
