@@ -619,7 +619,7 @@ function tools(){
 /* ---------- timers ---------- */
 const TM={};let ac=null;try{Object.assign(TM,JSON.parse(localStorage.getItem('pdTimers')||'{}'))}catch(e){}
 const saveTM=()=>{try{localStorage.setItem('pdTimers',JSON.stringify(TM))}catch(e){}};
-const fmt=ms=>{const s=Math.ceil(ms/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return(hh?hh+':'+pad(mm):mm)+':'+pad(ss)};
+const fmt=ms=>{const s=Math.ceil(ms/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;if(hh>=24){const d=Math.floor(hh/24);return `${d} day${d>1?'s':''} ${hh%24} h`}return(hh?hh+':'+pad(mm):mm)+':'+pad(ss)};
 const beep=()=>{if(!ac)return;try{[0,0.35,0.7].forEach(o=>{const os=ac.createOscillator(),gn=ac.createGain();os.frequency.value=880;gn.gain.setValueAtTime(0.2,ac.currentTime+o);gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+o+0.3);os.connect(gn).connect(ac.destination);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+0.3)})}catch(e){}};
 function paintTimers(){
   for(const b of document.querySelectorAll('[data-tm]')){const k=b.dataset.tm,t=TM[k],el=document.querySelector(`[data-tk="${k}"]`);
@@ -683,7 +683,7 @@ let DN={key:'',ks:[]};try{DN=JSON.parse(localStorage.getItem('pdDone')||'null')|
 const isDone=k=>DN.ks.includes(k);
 const setDone=(k,on)=>{DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}};
 const nowIdx=()=>{const n=Date.now();let i=EV.findIndex(e=>e.t<=n&&!isDone(e.k));if(i<0)i=EV.findIndex(e=>e.t>n);return i};
-const rel=ms=>{const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60);return h<48?`${h} h ${pad(m%60)} min`:`${Math.floor(h/24)} days ${h%24} h`};
+const rel=ms=>{const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return `${h} h ${pad(m%60)} min`;const d=Math.floor(h/24);return `${d} day${d>1?'s':''}${h%24?' '+h%24+' h':''}`};
 let nowSig='';
 function nowPanel(){
   if(!EV.length||!$('now'))return;
@@ -748,8 +748,10 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 const RELEASES=[
+ {v:'2.6',date:'29 Nov 2026',title:'Clearer countdowns',notes:[
+  ['⏳','Over a day away? Countdowns now show days and hours']]},
  {v:'2.5',date:'29 Nov 2026',title:'One reminder that matters',notes:[
   ['📅','Add to Calendar now adds just "Take the dough out"'],
   ['🧊','The calendar button shows for cold (fridge) batches only']]},
