@@ -590,8 +590,8 @@ function calc(){
     ny?'Stretch it thin and wide over your knuckles':'Stretch it over your knuckles, turning as you go'],
     {src:st.avpn?'AVPN: by hand only, rim 1–2 cm, centre ~3 mm':''});
   L('pl','flour',B-3*M,'Onto the peel',[
-    `Dust the peel with ${dustN}`,
-    'Move the base onto the peel',
+    `Dust the peel, then sprinkle ${dustN} under the front edge of the base`,
+    'Slide the peel underneath in one smooth push',
     `Stretch it to ${S.size}″ (${cm} cm)`,
     ny?'Pop any big bubbles':'Pop big bubbles in the middle; leave the rim alone']);
   L('bake','bake',B,'Top & bake',[
@@ -789,8 +789,10 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.8';
+const APP_VERSION='2.9';
 const RELEASES=[
+ {v:'2.9',date:'29 Nov 2026',title:'Smoother onto the peel',notes:[
+  ['🪵','Sprinkle under the front edge, then slide the peel underneath']]},
  {v:'2.8',date:'29 Nov 2026',title:'Shape like a pro',notes:[
   ['🫓','Stretch the base: a clear four-step checklist'],
   ['🪵','New step: Onto the peel, stretched to your pizza size'],
