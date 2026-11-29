@@ -275,6 +275,9 @@ header.band::after{height:4px}
 .tipbox{background:#f6c94522;border:1px solid #f6c94566;border-left:4px solid #f6c945;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.4}
 .tipb{min-width:44px;padding:0 10px;font-size:18px}.tipb.on{background:#f6c945;border-color:#f6c945}
 #ovenTips li b{color:var(--ink)}
+/* ---- app shell: page never scrolls, body does (stops iOS nudging the bottom menu) ---- */
+html{height:100%;overflow:hidden}
+body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -678,7 +681,7 @@ function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake','journal'].inclu
   $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';document.body.classList.toggle('make',m);document.body.dataset.view=v;
   if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
   for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
-  if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}window.scrollTo(0,0)}}
+  if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}(document.body.scrollTo?document.body.scrollTo(0,0):document.body.scrollTop=0)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v,true)});
 addEventListener('hashchange',()=>view(location.hash.slice(1)));
 let TH='dark';try{TH=localStorage.getItem('pdTheme')||'dark'}catch(e){}
