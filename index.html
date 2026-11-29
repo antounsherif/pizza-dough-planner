@@ -256,8 +256,8 @@ header.band::after{height:4px}
   <div class="kwel" id="kWelcome"><b>Set up your kitchen once.</b> These settings rarely change. Every batch in Dough Plan starts from them, and you can still change room temp for a single batch.</div>
   <div class="kgrid">
     <section class="panel"><h2 class="kh">🔥 Ovens</h2>
-      <fieldset><legend>Ovens I own</legend><div class="chips" id="kOvens"></div></fieldset>
-      <fieldset><legend>Default oven &amp; preheat time</legend><div id="kPre"></div><p class="hint">Bake Day uses the preheat time for your preheat alert.</p></fieldset>
+      <fieldset><legend>My oven</legend><div class="chips" id="kOvens"></div></fieldset>
+      <fieldset><legend>Preheat time</legend><div id="kPre"></div><p class="hint">Bake Day uses the preheat time for your preheat alert.</p></fieldset>
     </section>
     <section class="panel"><h2 class="kh">🌡️ Environment</h2>
       <div class="two">
@@ -275,9 +275,8 @@ header.band::after{height:4px}
     </section>
     <section class="panel"><h2 class="kh">🧺 Pantry</h2>
       <fieldset><legend>Flours I keep</legend><div class="chips" id="kFlours"></div></fieldset>
-      <fieldset><legend>Yeast</legend><div class="chips" id="kYeast"></div></fieldset>
-      <fieldset><label class="lab" for="kSalt">Salt</label><select id="kSalt" data-k="salt"></select></fieldset>
-      <fieldset><label class="lab" for="kWater">Water</label><select id="kWater" data-k="water"></select></fieldset>
+      <fieldset><legend>Yeasts I keep</legend><div class="chips" id="kYeast"></div></fieldset>
+      <fieldset><legend>Salts I keep</legend><div class="chips" id="kSalt"></div></fieldset>
     </section>
   </div>
   <div class="acts kact"><button class="btn go" type="button" data-v="plan">Plan a batch →</button></div>
@@ -295,6 +294,8 @@ header.band::after{height:4px}
     <fieldset><label class="lab" for="hours">How long it sits (mix → bake) <small id="hoursV"></small></label><input type="range" id="hours"><p class="hint" id="hoursHint"></p></fieldset>
     <fieldset><legend>Kitchen today <small id="roomV"></small></legend><div class="chips" id="season"></div></fieldset>
     <fieldset><label class="lab" for="flour">Flour <small><button type="button" class="link sm" data-v="kitchen">edit pantry</button></small></label><select id="flour"></select><p class="hint" id="flourHint"></p></fieldset>
+    <fieldset id="yeastF"><legend>Yeast</legend><div class="chips" id="yeast"></div></fieldset>
+    <fieldset id="saltF"><legend>Salt</legend><div class="chips" id="salt"></div></fieldset>
     <fieldset><label class="lab" for="hyd">Hydration <small id="hydV"></small></label><input type="range" id="hyd" min="55" max="80" step="1"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="saltp">Salt % of flour <small id="saltpV"></small></label><input type="range" id="saltp" min="1.5" max="3.6" step="0.1"></fieldset>
@@ -346,7 +347,6 @@ const STY={
 const MET={room:{n:'Same-day room temp',min:3,max:24,def:10,h:'Direct method, all at room temp. This is the AVPN way (8–24 h total).'},cold:{n:'Cold (fridge)',min:12,max:96,def:48,h:'Home adaptation for flavour and flexibility. AVPN has no fridge rules.'},poolish:{n:'Poolish',min:3,max:8,def:4,h:'Wet 100%-hydration preferment made the night before. Light, airy crumb.'},biga:{n:'Biga',min:3,max:10,def:5,h:'Stiff preferment (45% water). Big rise, deep flavour.'},sourdough:{n:'Sourdough',min:8,max:36,def:16,h:'Natural leaven. AVPN allows sourdough at under 10% of the flour weight.'}};
 const FL=[{id:'cpizz',n:'Caputo Pizzeria (00)',max:48,hyd:65,t:'Classic Neapolitan 00, within the AVPN strength range. Best up to ~24–48 h.'},{id:'cnuv',n:'Caputo Nuvola',max:48,hyd:75,t:'Made for airy, high-hydration crusts.'},{id:'cchef',n:"Caputo Chef's / Saccorosso (00)",max:72,hyd:72,t:'Stronger 00 for long, cold ferments.'},{id:'g00',n:'Supermarket 00 (unbranded)',max:24,hyd:62,t:'Often weaker. Keep the ferment short and hydration modest.'},{id:'bread',n:'Bread / high-grade flour',max:72,hyd:72,t:'Strong and easy to find. Chewier crust, great for New York style.'},{id:'plain',n:'Plain / standard flour',max:24,hyd:60,t:'Low protein: short ferments, lower hydration, softer crust.'},{id:'manit',n:'Manitoba / very strong (W350+)',max:96,hyd:78,t:'Very strong. Ideal for biga and multi-day ferments; above the AVPN range.'}];
 const SALT=[{id:'sea',n:'Fine sea salt',tsp:5.7},{id:'coarse',n:'Coarse sea salt (AVPN preferred)',tsp:5},{id:'table',n:'Table salt (iodised)',tsp:6},{id:'dk',n:'Kosher (Diamond Crystal)',tsp:2.8},{id:'mk',n:'Kosher (Morton)',tsp:4.8},{id:'flaky',n:'Flaky (e.g. Maldon)',tsp:2.5},{id:'pink',n:'Pink Himalayan, fine',tsp:5.5}];
-const WATER=[{id:'tap',n:'Tap water'},{id:'filt',n:'Filtered water'},{id:'hard',n:'Very hard / chlorinated tap'}];
 const YT={instant:{n:'Instant dry',k:1/3},active:{n:'Active dry',k:1/3},fresh:{n:'Fresh',k:1}};
 const KN={hand:{n:'By hand',fr:3},mixer:{n:'Stand mixer',fr:10},folds:{n:'Stretch & folds',fr:2},noknead:{n:'No-knead',fr:1}};
 const DUST={semo:{n:'Semolina (rimacinata)'},flour:{n:'Flour'},mix:{n:'50/50 mix'}};
@@ -358,17 +358,24 @@ const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${
 const tmr=new Date();tmr.setDate(tmr.getDate()+2);tmr.setHours(18,0,0,0);
 /* Batch settings (Dough Plan) */
 const mo=new Date().getMonth()+1,autoSeason=(mo>=10||mo<=3)?'summer':'winter'; // southern hemisphere (NZ)
-const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,season:autoSeason,room:20,bake:local(tmr),flour:'cpizz',hyd:60,saltp:3.0,oil:0,sugar:0};
+const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,season:autoSeason,room:20,bake:local(tmr),flour:'cpizz',yeast:'instant',salt:'sea',hyd:60,saltp:3.0,oil:0,sugar:0};
 /* Kitchen settings (My Kitchen): set once, rarely change */
-const KDEF={ovens:['koda16'],def:'koda16',pre:{},summer:22,winter:17,fridge:4,box:'no',boxT:24,knead:'hand',scale:'1',dust:'semo',flours:['cpizz','bread'],yeast:'instant',salt:'sea',water:'tap',setup:false};
+const KDEF={ovens:['koda16'],def:'koda16',pre:{},summer:22,winter:17,fridge:4,box:'no',boxT:24,knead:'hand',scale:'1',dust:'semo',flours:['cpizz','bread'],yeasts:['instant'],salts:['sea'],setup:false};
 let S={...DEF},K={...KDEF,pre:{}};
 let old=null;try{old=JSON.parse(localStorage.getItem('ooniDough2')||'null')}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('pdKitchen')||'null');if(j)K={...KDEF,...j}
-  else if(old){for(const k of ['fridge','knead','dust','yeast','salt','water'])if(old[k]!=null)K[k]=old[k];
+  else if(old){for(const k of ['fridge','knead','dust'])if(old[k]!=null)K[k]=old[k];if(old.yeast)K.yeasts=[old.yeast];if(old.salt)K.salts=[old.salt];
     if(old.oven){K.ovens=[old.oven];K.def=old.oven}if(old.flour&&!K.flours.includes(old.flour))K.flours.unshift(old.flour)}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('pdPlan')||'null')||old;if(j)S={...DEF,...j}}catch(e){}
-K.ovens=K.ovens.filter(id=>OV.some(o=>o.id===id));if(!K.ovens.length)K.ovens=[KDEF.def];if(!K.ovens.includes(K.def))K.def=K.ovens[0];
+/* one oven only; pantry yeast & salt are lists (migrate older single values) */
+if(!Array.isArray(K.yeasts)||K.yeast&&!localStorage.getItem('pdKitchen')?.includes('"yeasts"'))K.yeasts=[K.yeast||'instant'];
+if(!Array.isArray(K.salts)||K.salt&&!localStorage.getItem('pdKitchen')?.includes('"salts"'))K.salts=[K.salt||'sea'];
+if(!S.yeast||!localStorage.getItem('pdPlan')?.includes('"yeast"'))S.yeast=K.yeasts[0];if(!S.salt||!localStorage.getItem('pdPlan')?.includes('"salt"'))S.salt=K.salts[0];
+delete K.yeast;delete K.salt;delete K.water;delete S.water;
+K.ovens=K.ovens.filter(id=>OV.some(o=>o.id===id));K.ovens=[K.ovens.includes(K.def)?K.def:(K.ovens[0]||KDEF.def)];K.def=K.ovens[0];
 K.flours=K.flours.filter(id=>FL.some(f=>f.id===id));if(!K.flours.length)K.flours=[...KDEF.flours];
+K.yeasts=K.yeasts.filter(id=>id in YT);K.salts=K.salts.filter(id=>SALT.some(x=>x.id===id));
+if(!K.yeasts.length)K.yeasts=['instant'];if(!K.salts.length)K.salts=['sea'];
 if(!K.ovens.includes(S.oven))S.oven=K.def;
 if(!K.flours.includes(S.flour))S.flour=K.flours[0];
 const stale=new Date(S.bake).getTime()<Date.now()-12*36e5;
@@ -384,8 +391,11 @@ const oven=()=>{const o=OV.find(o=>o.id===S.oven)||OV[0];return{...o,pre:Number(
 const sizes=()=>{const m=oven().max;if(S.size>m)S.size=m;chips('size',[10,12,14,16,18].filter(s=>s<=m).map(s=>({id:s,n:`${s}″ · ${Math.round(s*2.54)} cm`})))};
 const planOvens=()=>{S.oven=K.ovens.includes(K.def)?K.def:K.ovens[0];sizes()};
 const planFlours=()=>{if(!K.flours.includes(S.flour))S.flour=K.flours[0];sel('flour',FL.filter(f=>K.flours.includes(f.id)))};
+const planPantry=()=>{if(!K.yeasts.includes(S.yeast))S.yeast=K.yeasts[0];if(!K.salts.includes(S.salt))S.salt=K.salts[0];
+  chips('yeast',Object.entries(YT).filter(([id])=>K.yeasts.includes(id)).map(([id,o])=>({id,n:o.n})));chips('salt',SALT.filter(x=>K.salts.includes(x.id)));
+  $('yeastF').hidden=K.yeasts.length<2||S.method==='sourdough';$('saltF').hidden=K.salts.length<2};
 const seasonChips=()=>chips('season',[{id:'summer',n:`☀️ Summer ${K.summer}°C`},{id:'winter',n:`❄️ Winter ${K.winter}°C`},...(K.box==='yes'?[{id:'box',n:`📦 Proofing box ${K.boxT}°C`}]:[])]);
-chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();seasonChips();
+chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();planPantry();seasonChips();
 const R=['hours','hyd','saltp','oil','sugar'];
 const setRanges=()=>{const m=MET[S.method];S.hours=Math.min(m.max,Math.max(m.min,S.hours));$('hours').min=m.min;$('hours').max=m.max;$('hours').step=S.method==='cold'?6:1;R.forEach(k=>$(k).value=S[k]);$('bake').value=S.bake};
 setRanges();
@@ -394,16 +404,16 @@ setRanges();
 const kchips=(el,key,list,multi)=>{$(el).innerHTML=list.map(o=>`<label class="chip"><input type="${multi?'checkbox':'radio'}" name="k_${key}" data-k="${key}" value="${o.id}" ${multi?(K[key].includes(o.id)?'checked':''):(String(K[key])===String(o.id)?'checked':'')}><span>${esc(o.n)}</span></label>`).join('')};
 const ksel=(el,key,list)=>{$(el).innerHTML=list.map(o=>`<option value="${o.id}" ${K[key]===o.id?'selected':''}>${esc(o.n)}</option>`).join('')};
 function kitchen(){
-  $('kOvens').innerHTML=['Ooni','Gozney'].map(b=>`<div class="brand">${b}</div>`+OV.filter(o=>o.b===b).map(o=>`<label class="chip"><input type="checkbox" data-k="ovens" value="${o.id}" ${K.ovens.includes(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')).join('');
+  $('kOvens').innerHTML=['Ooni','Gozney'].map(b=>`<div class="brand">${b}</div>`+OV.filter(o=>o.b===b).map(o=>`<label class="chip"><input type="radio" name="k_ovens" data-k="ovens" value="${o.id}" ${K.ovens.includes(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')).join('');
   if(!K.ovens.includes(K.def))K.def=K.ovens[0];
-  $('kPre').innerHTML=K.ovens.map(id=>{const o=OV.find(x=>x.id===id);return`<div class="orow"><label class="chip"><input type="radio" name="k_def" data-k="def" value="${id}" ${K.def===id?'checked':''}><span>${K.def===id?'★ Default':'Set default'}</span></label><b>${esc(o.b+' '+o.n)}</b><label class="pt">Preheat <input type="number" data-pre="${id}" min="10" max="90" step="5" value="${Number(K.pre[id])||o.pre}"> min</label></div>`}).join('');
+  $('kPre').innerHTML=K.ovens.map(id=>{const o=OV.find(x=>x.id===id);return`<div class="orow"><b>${esc(o.b+' '+o.n)}</b><label class="pt">Preheat <input type="number" data-pre="${id}" min="10" max="90" step="5" value="${Number(K.pre[id])||o.pre}"> min</label></div>`}).join('');
   kchips('kBox','box',[{id:'no',n:'No'},{id:'yes',n:'Yes, I have one'}]);
   kchips('kKnead','knead',opts(KN));
   kchips('kScale','scale',[{id:'1',n:'1 g'},{id:'0.1',n:'0.1 g'},{id:'0.01',n:'0.01 g (pocket scale)'}]);
   kchips('kDust','dust',opts(DUST));
   kchips('kFlours','flours',FL,true);
-  kchips('kYeast','yeast',opts(YT));
-  ksel('kSalt','salt',SALT);ksel('kWater','water',WATER);
+  kchips('kYeast','yeasts',opts(YT),true);
+  kchips('kSalt','salts',SALT,true);
   for(const [id,k] of [['kSummer','summer'],['kWinter','winter'],['kFridge','fridge'],['kBoxT','boxT']]){$(id).value=K[k];$(id+'V').textContent=K[k]+'°C'}
   $('kBoxTF').style.display=K.box==='yes'?'':'none';
   $('kWelcome').hidden=K.setup;
@@ -446,7 +456,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const dur=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
 let lastText='',C={},EV=[],cur=0,BK='';
 
-const merged=()=>({...S,fridge:K.fridge,knead:K.knead,dust:K.dust,yeast:K.yeast,salt:K.salt,water:K.water});
+const merged=()=>({...S,fridge:K.fridge,knead:K.knead,dust:K.dust,});
 function calc(){
   const S=merged();
   const st=STY[S.style],ov=oven(),fl=FL.find(f=>f.id===S.flour),sa=SALT.find(s=>s.id===S.salt),yt=YT[S.yeast],kn=KN[S.knead];
@@ -499,7 +509,6 @@ function calc(){
   const tiny=Math.min(...[pre?py:yeast].filter(x=>x>0),99);
   if(!sour&&tiny<1&&K.scale==='1')w.push(`Your scale reads whole grams but you need ${g(tiny)} g of yeast. Use the dissolve trick in the yeast step, or a 0.01 g pocket scale.`);
   if(!sour&&tiny<0.1&&K.scale==='0.1')w.push(`${g(tiny)} g of yeast is below what a 0.1 g scale can weigh. Use the dissolve trick in the yeast step.`);
-  if(S.water==='hard'&&sour)w.push('Chlorinated water can slow a starter: let it stand 1 h or use filtered water.');
 
   /* ---------- steps ---------- */
   const B=new Date(S.bake).getTime(),T0=B-S.hours*36e5,M=6e4,ev=[];
@@ -542,7 +551,7 @@ function calc(){
   /* ---------- render ---------- */
   $('ballInfo').textContent=`${ballW} g balls`;$('count').textContent=S.count;
   $('hoursV').textContent=S.hours+' h';$('roomV').textContent=S.room+'°C';
-  $('kFrom').textContent=`From My Kitchen: ${YT[S.yeast].n.toLowerCase()} yeast · ${SALT.find(x=>x.id===S.salt).n.toLowerCase()} · ${KN[S.knead].n.toLowerCase()} · fridge ${S.fridge}°C · ${ov.n} preheat ${ov.pre} min.`;
+  $('kFrom').textContent=`From My Kitchen: ${KN[S.knead].n.toLowerCase()} · fridge ${S.fridge}°C · ${ov.n} preheat ${ov.pre} min.`;
   $('hydV').textContent=S.hyd+'%';$('saltpV').textContent=S.saltp.toFixed(1)+'%';$('oilV').textContent=S.oil+'%';$('sugarV').textContent=S.sugar+'%';
   $('styleHint').textContent=st.h;$('methodHint').textContent=MET[S.method].h;
   $('hoursHint').textContent=cold?`${bulkH} h bulk, ~${Math.max(S.hours-bulkH-temper,1)} h in the fridge at ${S.fridge}°C, ${temper} h back at room temp.`:pre?`Final dough time, after a ${pt} h ${S.method}.`:'';
@@ -627,12 +636,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(x){}
   const k=b.dataset.tm;if(TM[k]&&!TM[k].done)delete TM[k];else TM[k]={end:Date.now()+Number(b.dataset.min)*6e4};saveTM();paintTimers()});
 
-function kChanged(){K.setup=true;if(!K.ovens.length)K.ovens=[K.def||'koda16'];if(!K.flours.length)K.flours=['cpizz'];
-  kitchen();planOvens();planFlours();applyRoom();seasonChips();setRanges();calc()}
+function kChanged(){K.setup=true;if(!K.ovens.length)K.ovens=[K.def||'koda16'];if(!K.flours.length)K.flours=['cpizz'];if(!K.yeasts.length)K.yeasts=['instant'];if(!K.salts.length)K.salts=['sea'];
+  kitchen();planOvens();planFlours();planPantry();applyRoom();seasonChips();setRanges();calc()}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.pre){K.pre[t.dataset.pre]=clamp(Number(t.value)||0,5,120);kChanged();return}
   if(t.dataset.k){const k=t.dataset.k;
-    if(Array.isArray(K[k])){const set=new Set(K[k]);t.checked?set.add(t.value):set.delete(t.value);K[k]=[...set]}
+    if(k==='ovens'){K.ovens=[t.value];K.def=t.value}
+    else if(Array.isArray(K[k])){const set=new Set(K[k]);t.checked?set.add(t.value):set.delete(t.value);if(set.size)K[k]=[...set]}
     else K[k]=typeof KDEF[k]==='number'?Number(t.value):t.value;
     kChanged();return}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.type==='range'){K[t.dataset.k]=Number(t.value);$(t.id+'V').textContent=t.value+'°C';if(['summer','winter','boxT'].includes(t.dataset.k)){applyRoom();seasonChips();setRanges();calc()}}});
@@ -641,7 +651,7 @@ document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.data
   S[k]=num.includes(k)?Number(t.value):t.value;
   if(k==='oven')sizes();
   if(k==='style'){const st=STY[S.style];Object.assign(S,{hyd:st.hyd,saltp:st.salt,oil:st.oil,sugar:st.sugar});setRanges()}
-  if(k==='method'){S.hours=MET[S.method].def;cur=0;setRanges()}
+  if(k==='method'){S.hours=MET[S.method].def;cur=0;setRanges();planPantry()}
   if(k==='season'){applyRoom();setRanges()}
   calc()});
 document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);calc()}else if(k==='dilY'||k==='actW')tools()});
@@ -685,7 +695,7 @@ $('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='P
   try{localStorage.setItem('pdLog',JSON.stringify(LOG))}catch(e){}star=0;$('logNote').value='';stars();logList();$('logSave').textContent='Saved ✓';setTimeout(()=>$('logSave').textContent='Save to bake log',1800)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
   S={...DEF,...x,bake:local(tmr),season:autoSeason};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
-  chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();seasonChips();setRanges();calc();view('plan',true)});
+  chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();planPantry();seasonChips();setRanges();calc();view('plan',true)});
 let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
   if(!rArm){b.textContent='Tap again to reset';rArm=setTimeout(()=>{rArm=null;b.textContent='↺ Reset ticks'},3000);return}
   clearTimeout(rArm);rArm=null;b.textContent='↺ Reset ticks';DN={key:'',ks:[]};try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}
@@ -718,8 +728,12 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.2';
+const APP_VERSION='2.3';
 const RELEASES=[
+ {v:'2.3',date:'29 Nov 2026',title:'Tidier pantry',notes:[
+  ['🔥','My Kitchen: pick your one oven'],
+  ['🧂','Keep several yeasts and salts, pick per batch'],
+  ['💧','Water setting removed']]},
  {v:'2.2',date:'29 Nov 2026',title:'A brighter idea',notes:[
   ['💡','Journal is now called Tips & Log']]},
  {v:'2.1',date:'29 Nov 2026',title:'Tidier planning',notes:[
