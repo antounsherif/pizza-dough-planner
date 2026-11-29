@@ -266,6 +266,11 @@ header.band::after{height:4px}
  #vMake .nav{position:fixed;z-index:10;bottom:calc(var(--tabH,72px) + 64px);width:46px;height:46px;font-size:26px}
  #prev{left:calc(25% - 23px)}#next{right:calc(25% - 23px)}
 }
+.ck{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.ck li{position:relative;padding-left:26px;line-height:1.35}
+.ck li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;border-radius:50%;border:2px solid var(--tom);box-sizing:border-box}
+.sc.done .ck li::before{background:var(--basil);border-color:var(--basil)}
+@media(max-width:600px){.ck{gap:4px}.ck li{font-size:15px}}
 </style>
 </head>
 <body>
@@ -575,8 +580,27 @@ function calc(){
   }
   const fuel={gas:'Turn the flame to low right after launch so the base and top finish together, then back to high between pizzas.',side:'The flame runs along one side wall: launch with the rim near the flame and turn often so every side gets its turn. Lower the dial for longer, cooler bakes.',dome:'On gas, run it like a side-flame oven and turn often. On wood, keep a small fire to one side and add a split log every few minutes so the flame curls over the dome.',wood:'Keep a lively flame rolling over the roof: add a small log every 2–3 min.',pellet:'Top up pellets every few minutes to keep the flame strong.',electric:'Use the top and base dials; give it a few minutes to recover between pizzas.'}[ov.fuel];
   add(B-ov.pre*M,{k:'ph',dg:'oven',title:`Preheat the ${ov.n}`,min:ov.pre,amts:[],body:`Run it on full. Aim for a stone of ${st.floor} (dome ${st.dome}). Check the middle of the stone with an IR thermometer.`,src:st.avpn?'AVPN: oven floor ~380–430°C, dome ~485°C':''});
-  add(B-6*M,{k:'sh',dg:'stretch',title:'Stretch the base',amts:[],body:S.style==='ny'?'Press it out from the centre, then stretch it thin and wide over your knuckles, leaving a slim rim.':'Press with your fingertips from the centre outwards, leaving a 1–2 cm rim (cornicione). Turn it as you go, and never use a rolling pin.',src:st.avpn?'AVPN: by hand only, rim 1–2 cm, centre ~3 mm':''});
-  add(B,{k:'bake',dg:'bake',title:'Top & bake',min:st.bake,amts:[],body:`Dust the peel lightly with ${DUST[S.dust].n.toLowerCase()}, top sparingly and launch. ${S.style==='ny'?'Rotate every 45–60 s.':'Turn every 20–30 s with a turning peel.'} Done in ${st.time}. ${fuel}`,src:st.avpn?'AVPN: 60–90 s on the oven floor':''});
+  /* shaping & launch as short checklists (from Sherif's own notes) */
+  const L=(k,dg,t,title,list,extra)=>add(t,Object.assign({k,dg,title,amts:[],list,body:list.join('. ')+'.'},extra||{}));
+  const ny=S.style==='ny',cm=Math.round(S.size*2.54),dustN=DUST[S.dust].n.toLowerCase();
+  L('sh','stretch',B-6*M,'Stretch the base',[
+    'Flour the ball and the bench',
+    ny?'Press from the centre into a small disc, leaving a slim rim':'Press from the centre into a small disc, leaving a 1–2 cm rim',
+    'Slap it between your hands to shake off loose flour',
+    ny?'Stretch it thin and wide over your knuckles':'Stretch it over your knuckles, turning as you go'],
+    {src:st.avpn?'AVPN: by hand only, rim 1–2 cm, centre ~3 mm':''});
+  L('pl','flour',B-3*M,'Onto the peel',[
+    `Dust the peel with ${dustN}`,
+    'Move the base onto the peel',
+    `Stretch it to ${S.size}″ (${cm} cm)`,
+    ny?'Pop any big bubbles':'Pop big bubbles in the middle; leave the rim alone']);
+  L('bake','bake',B,'Top & bake',[
+    'Top quickly and lightly',
+    'Shake the peel: it should slide freely',
+    'Launch in one quick push-and-pull',
+    `${ny?'Rotate every 45–60 s':'Turn every 20–30 s'}; done in ${st.time}`,
+    ...(fuel?[String(fuel).replace(/\.$/,'')]:[])],
+    {min:st.bake,src:st.avpn?'AVPN: 60–90 s on the oven floor':''});
   ev.sort((a,b)=>a.t-b.t);
   C={yeast,ballW,count:S.count,fW,yname,total};
 
@@ -607,7 +631,7 @@ function calc(){
 function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div class="scc"><div class="scb">
     <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
     <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
-    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}<p>${esc(e.body)}</p>
+    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
     ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${g(a[1])} g</b>${esc(a[0])}${a[2]?`<i>AVPN default: ${esc(a[2])}</i>`:''}</span>`).join('')}</div>`:''}
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
     ${e.tool==='ball'?`<div class="tool"><label>Dough weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
@@ -765,8 +789,13 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.7';
+const APP_VERSION='2.8';
 const RELEASES=[
+ {v:'2.8',date:'29 Nov 2026',title:'Shape like a pro',notes:[
+  ['🫓','Stretch the base: a clear four-step checklist'],
+  ['🪵','New step: Onto the peel, stretched to your pizza size'],
+  ['🚀','Top & bake: shake test, then launch in one go'],
+  ['🫧','Pop bubbles in the middle, keep the rim puffy']]},
  {v:'2.7',date:'29 Nov 2026',title:'No more scrolling',notes:[
   ['✅','Mark done and timers always sit on screen'],
   ['📏','Steps fit above the arrows on every card']]},
