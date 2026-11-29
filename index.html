@@ -249,7 +249,7 @@ header.band::after{height:4px}
   <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
   <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
   <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizzeria da Antoun</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
-  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>📖</i>Journal</button></nav>
+  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>💡</i>Tips &amp; Log</button></nav>
 </header>
 
 <main class="kv view" id="vKitchen" hidden>
@@ -660,7 +660,7 @@ function nowPanel(){
   const n=Date.now(),i=nowIdx(),e=EV[i],done=EV.filter(x=>isDone(x.k)).length,pct=Math.round(done/EV.length*100);
   $('now').hidden=!!e&&i===0&&e.t>n&&cur!==0;
   let h;
-  if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate it in the Journal tab.</p>`}
+  if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate it in Tips &amp; Log.</p>`}
   else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${rel(e.t-n)}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
   else{const late=n-e.t>15*6e4;const nx=EV.slice(i+1).find(x=>!isDone(x.k));
     $('now').dataset.open=i;h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
@@ -718,8 +718,10 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 const RELEASES=[
+ {v:'2.2',date:'29 Nov 2026',title:'A brighter idea',notes:[
+  ['💡','Journal is now called Tips & Log']]},
  {v:'2.1',date:'29 Nov 2026',title:'Tidier planning',notes:[
   ['📖','New Journal tab: bake tips and your bake log'],
   ['⏰','Start time now shows next to when you want to eat'],
