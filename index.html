@@ -305,7 +305,6 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
       <fieldset><legend>Preheat time</legend><div id="kPre"></div><p class="hint">Bake Day uses the preheat time for your preheat alert.</p></fieldset>
     </section>
     <section class="panel"><h2 class="kh">🌡️ Environment</h2>
-      <fieldset><legend>Temperature</legend><div class="chips" id="kUnit"></div></fieldset>
       <div class="two">
         <fieldset><label class="lab" for="kSummer">Summer kitchen <small id="kSummerV"></small></label><input type="range" id="kSummer" data-k="summer" min="14" max="32" step="1"></fieldset>
         <fieldset><label class="lab" for="kWinter">Winter kitchen <small id="kWinterV"></small></label><input type="range" id="kWinter" data-k="winter" min="10" max="28" step="1"></fieldset>
@@ -406,7 +405,7 @@ const tmr=new Date();tmr.setDate(tmr.getDate()+2);tmr.setHours(18,0,0,0);
 const mo=new Date().getMonth()+1,autoSeason=(mo>=10||mo<=3)?'summer':'winter'; // southern hemisphere (NZ)
 const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,season:autoSeason,room:20,bake:local(tmr),flour:'cpizz',yeast:'instant',salt:'sea',hyd:60,saltp:3.0,oil:0,sugar:0};
 /* Kitchen settings (My Kitchen): set once, rarely change */
-const KDEF={unit:'C',ovens:['koda16'],def:'koda16',pre:{},summer:22,winter:17,fridge:4,box:'no',boxT:24,knead:'hand',scale:'1',dust:'semo',flours:['cpizz','bread'],yeasts:['instant'],salts:['sea'],setup:false};
+const KDEF={ovens:['koda16'],def:'koda16',pre:{},summer:22,winter:17,fridge:4,box:'no',boxT:24,knead:'hand',scale:'1',dust:'semo',flours:['cpizz','bread'],yeasts:['instant'],salts:['sea'],setup:false};
 let S={...DEF},K={...KDEF,pre:{}};
 let old=null;try{old=JSON.parse(localStorage.getItem('ooniDough2')||'null')}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('pdKitchen')||'null');if(j)K={...KDEF,...j}
@@ -453,7 +452,6 @@ function kitchen(){
   $('kOvens').innerHTML=['Ooni','Gozney'].map(b=>`<div class="brand">${b}</div>`+OV.filter(o=>o.b===b).map(o=>`<label class="chip"><input type="radio" name="k_ovens" data-k="ovens" value="${o.id}" ${K.ovens.includes(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')).join('');
   if(!K.ovens.includes(K.def))K.def=K.ovens[0];
   $('kPre').innerHTML=K.ovens.map(id=>{const o=OV.find(x=>x.id===id);return`<div class="orow"><b>${esc(o.b+' '+o.n)}</b><label class="pt">Preheat <input type="number" data-pre="${id}" min="10" max="90" step="5" value="${Number(K.pre[id])||o.pre}"> min</label></div>`}).join('');
-  kchips('kUnit','unit',[{id:'C',n:'°C'},{id:'F',n:'°F'}]);
   kchips('kBox','box',[{id:'no',n:'No'},{id:'yes',n:'Yes, I have one'}]);
   kchips('kKnead','knead',opts(KN));
   kchips('kScale','scale',[{id:'1',n:'1 g'},{id:'0.1',n:'0.1 g'},{id:'0.01',n:'0.01 g (pocket scale)'}]);
@@ -729,7 +727,7 @@ document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.data
 document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);calc()}else if(k==='dilY'||k==='actW')tools()});
 $('minus').addEventListener('click',()=>{S.count=Math.max(1,S.count-1);calc()});
 $('plus').addEventListener('click',()=>{S.count=Math.min(30,S.count+1);calc()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cF(lastText));$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
 /* ---------- Bake Day: done ticks, Now card, bake log ---------- */
 let DN={key:'',ks:[]};try{DN=JSON.parse(localStorage.getItem('pdDone')||'null')||DN}catch(e){}
 const isDone=k=>DN.ks.includes(k);
@@ -775,7 +773,7 @@ let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone'
 /* ---------- Calendar export (.ics with an alert on every step) ---------- */
 function ics(){
   const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const tx=v=>String(cF(v)).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const tx=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
   const enc=new TextEncoder(),fold=l=>{const o=[];let cur='',b=0;for(const ch of l){const n=enc.encode(ch).length;if(b+n>(o.length?73:75)){o.push(cur);cur=' ';b=1}cur+=ch;b+=n}o.push(cur);return o.join('\r\n')};
   const n=Date.now(),stamp=z(new Date()),sum=$('mkSum').textContent;
   const evs=EV.filter(e=>e.k==='tp'&&!isDone(e.k)&&e.t.getTime()>n-5*6e4); // calendar: only 'Take the dough out'
@@ -802,9 +800,7 @@ window.__ics=ics;
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
 const APP_VERSION='2.12';
 const RELEASES=[
- {v:'2.12',date:'30 Nov 2026',title:'Your temperatures, your way',notes:[
-  ['🌡️','New °C / °F switch in My Kitchen'],
-  ['🍕','Steps, tips, the copied recipe and the calendar all follow it'],
+ {v:'2.12',date:'30 Nov 2026',title:'Snug fit',notes:[
   ['📱','Fixed the gap under the bottom menu on iPhone']]},
  {v:'2.11',date:'29 Nov 2026',title:'Tips where you need them',notes:[
   ['💡','Tap the bulb on a step to see its tip'],
@@ -877,16 +873,7 @@ try{const fro=new ResizeObserver(()=>fitCard());fro.observe($('now'));fro.observ
 document.addEventListener('click',e=>{if(e.target.closest('[data-v]'))setTimeout(fitCard,50)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tipb]');if(!b)return;const box=b.closest('.sc').querySelector('.tipbox');if(!box)return;
   box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.classList.toggle('on',!box.hidden);if(!box.hidden)box.scrollIntoView({block:'nearest'})});
-/* ---------- °C / °F: everything is computed in °C; displayed text is converted on the way out ---------- */
-const DEG=/(-?\d+(?:\.\d+)?)(\s*[–-]\s*(-?\d+(?:\.\d+)?))?\s*°C/g;
-const toF=c=>Math.round(Number(c)*9/5+32);
-function cF(t){return K.unit!=='F'?t:String(t).replace(DEG,(m,a,r,b)=>toF(a)+(r?'–'+toF(b):'')+'°F')}
-function fixText(n){if(n.nodeType===3){if(n.nodeValue.includes('°C')){const v=cF(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
-  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())fixText(x)}
-new MutationObserver(ms=>{if(K.unit!=='F')return;for(const m of ms){if(m.type==='characterData')fixText(m.target);else m.addedNodes.forEach(fixText)}})
-  .observe(document.body,{subtree:true,childList:true,characterData:true});
-if(K.unit==='F')fixText(document.body);
-document.addEventListener('change',e=>{if(e.target.dataset.k==='unit'){if(K.unit==='C'){kitchen();seasonChips();calc();deck(0);nowSig='';nowPanel()}else fixText(document.body)}});
+delete K.unit; // Celsius only (unit switch removed)
 stars();logList();
 calc();
 const midBatch=DN.ks.length>0&&!stale;

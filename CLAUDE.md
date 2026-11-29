@@ -24,6 +24,6 @@ Owner: Sherif. Pushing to `main` publishes it.
 - Keep Bake Day free of extra sections; anything that isn't the current step goes in Tips & Log.
 - iOS gap fix: `html` height is `calc(100% + env(safe-area-inset-top))`; without it the bottom menu floats one status-bar height above the bottom.
 - App shell: `html` never scrolls, `body` is the scroller (stops iOS shifting the fixed bottom menu). Scroll with `document.body.scrollTo`, not `window.scrollTo`.
-- Temperatures: compute and write text in °C only; `cF()` + a MutationObserver convert displayed text to °F when K.unit==='F' (copy text and .ics go through cF too).
+- Temperatures are °C only (Sherif removed the °F option).
 - Small changes (a tip, wording, a quiet bug fix) don't need a version bump unless Sherif asks.
 - Don't put a `data-v` attribute on body/containers: `[data-v]` is the tab-switch click selector.
