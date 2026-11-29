@@ -276,7 +276,8 @@ header.band::after{height:4px}
 .tipb{min-width:44px;padding:0 10px;font-size:18px}.tipb.on{background:#f6c945;border-color:#f6c945}
 #ovenTips li b{color:var(--ink)}
 /* ---- app shell: page never scrolls, body does (stops iOS nudging the bottom menu) ---- */
-html{height:100%;overflow:hidden}
+/* iOS home-screen apps with a see-through status bar measure the screen without it, leaving a gap under fixed bottom bars: add it back */
+html{height:calc(100% + env(safe-area-inset-top));overflow:hidden}
 body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
 </style>
 </head>

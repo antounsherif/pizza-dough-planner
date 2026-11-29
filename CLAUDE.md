@@ -22,6 +22,7 @@ Owner: Sherif. Pushing to `main` publishes it.
 ## Structure
 - Four tabs: My Kitchen (K, `pdKitchen`; owns oven choice via default oven), Dough Plan (S, `pdPlan`; no oven picker, Kitchen today = Summer/Winter/Proofing box only), Bake Day (ticks `pdDone`, timers `pdTimers`), Tips & Log (💡; view id `journal`; oven bake tips + bake log `pdLog`).
 - Keep Bake Day free of extra sections; anything that isn't the current step goes in Tips & Log.
+- iOS gap fix: `html` height is `calc(100% + env(safe-area-inset-top))`; without it the bottom menu floats one status-bar height above the bottom.
 - App shell: `html` never scrolls, `body` is the scroller (stops iOS shifting the fixed bottom menu). Scroll with `document.body.scrollTo`, not `window.scrollTo`.
 - Small changes (a tip, wording, a quiet bug fix) don't need a version bump unless Sherif asks.
 - Don't put a `data-v` attribute on body/containers: `[data-v]` is the tab-switch click selector.
