@@ -223,7 +223,16 @@ header.band::after{height:4px}
 .splash ul{list-style:none;margin:0 0 20px;padding:0;text-align:left;display:grid;gap:8px}
 .splash li{display:flex;gap:12px;align-items:center;background:#ffffff14;border:1px solid #ffffff22;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.35}
 .splash li i{font-style:normal;font-size:22px;flex:none;width:28px;text-align:center}
-.splash .older{opacity:.7;font-size:13px;margin:-8px 0 14px}
+.splash .rel{text-align:left;margin:0 0 10px;border-radius:16px;background:#0000002e;border:1px solid #ffffff22}
+.splash .rel summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:12px 16px;min-height:44px}
+.splash .rel summary::-webkit-details-marker{display:none}
+.splash .rel summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;transition:transform .2s;opacity:.8}
+.splash .rel[open] summary::after{transform:rotate(90deg)}
+.splash .rel summary b{font:700 15px "Work Sans";white-space:nowrap}.splash .rel summary span{opacity:.9;font-size:15px}
+.splash .rel summary small{opacity:.6;font-size:12px;white-space:nowrap}
+.splash .rel ul{margin:0;padding:0 10px 10px}
+.splash .rel:not([open]){opacity:.85}
+.splash h2{margin-bottom:16px}
 .splash .btn{background:#fff;color:#c8341f;font-size:17px;padding:14px 28px;border-radius:999px;box-shadow:0 12px 30px -12px #000a}
 @media(prefers-reduced-motion:no-preference){.splash{animation:spIn .35s ease-out}.splash li{animation:spLi .45s ease-out both}@keyframes spIn{from{opacity:0}}@keyframes spLi{from{opacity:0;transform:translateY(10px)}}}
 .verlink{display:block;margin:4px auto 0;text-align:center;color:var(--mute);font-size:13px;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -234,6 +243,17 @@ header.band::after{height:4px}
 @media(max-width:900px){.mk{display:none}}
 #startHint{color:var(--tom);font-weight:700;font-size:15px;margin-top:8px}#startHint.late{color:#e33}
 #vJournal .oven,#vJournal .log{max-width:960px;margin:0 auto 18px}
+/* ---- Bake Day dock: arrows + buttons pinned just above the bottom menu (iPhone) ---- */
+@media(max-width:900px){
+ #vMake{padding-bottom:calc(var(--dockH,118px) + 12px)}
+ #vMake::after{content:"";position:fixed;left:0;right:0;bottom:var(--tabH,72px);height:var(--dockH,118px);z-index:9;pointer-events:none;
+   background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
+ #vMake .allbar{position:fixed;left:0;right:0;bottom:calc(var(--tabH,72px) + 10px);z-index:10;margin:0;padding:0 12px;flex-wrap:nowrap;gap:8px}
+ #vMake .allbar .btn{min-height:44px;height:44px;padding:0 14px;font-size:15px;white-space:nowrap;margin:0}
+ #vMake .allbar #resetDone{width:44px;padding:0;font-size:20px}
+ #vMake .nav{position:fixed;z-index:10;bottom:calc(var(--tabH,72px) + 64px);width:46px;height:46px;font-size:26px}
+ #prev{left:calc(25% - 23px)}#next{right:calc(25% - 23px)}
+}
 </style>
 </head>
 <body>
@@ -320,7 +340,7 @@ header.band::after{height:4px}
   <div class="mk"><button type="button" class="link" data-v="plan">← Back to Dough Plan</button><span id="mkSum"></span></div>
   <div class="now" id="now" aria-live="polite"></div>
   <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
-  <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button> <button type="button" class="btn go" id="icsBtn">📅 Add to Calendar</button> <button type="button" class="btn ghost" id="resetDone" hidden>↺ Reset ticks</button></div>
+  <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button> <button type="button" class="btn go" id="icsBtn">📅 Add to Calendar</button> <button type="button" class="btn ghost" id="resetDone" aria-label="Reset ticks" hidden>↺</button></div>
   <div class="all" id="all"></div>
   <p class="foot">Sources: Neapolitan ratios, mixing order, ball weights, kneading times and oven temperatures come from the AVPN International Regulations (<a href="https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf">Disciplinare 2024</a>) and the AVPN <a href="https://www.pizzanapoletana.org/en/ricetta_pizza_napoletana">official recipe</a>. Yeast amounts follow the AVPN yeast table (1.5 g fresh per litre of water for 8 h at 23°C, 0.3 g for 24 h) and its note that small batches need relatively more yeast. Fridge, poolish, biga and New York timings are standard home practice; AVPN doesn't regulate them. Go by how the dough looks and feels, not just the clock.</p>
 </section>
@@ -697,8 +717,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');i
   S={...DEF,...x,bake:local(tmr),season:autoSeason};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
   chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();planPantry();seasonChips();setRanges();calc();view('plan',true)});
 let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
-  if(!rArm){b.textContent='Tap again to reset';rArm=setTimeout(()=>{rArm=null;b.textContent='↺ Reset ticks'},3000);return}
-  clearTimeout(rArm);rArm=null;b.textContent='↺ Reset ticks';DN={key:'',ks:[]};try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}
+  if(!rArm){b.textContent='Reset?';rArm=setTimeout(()=>{rArm=null;b.textContent='↺'},3000);return}
+  clearTimeout(rArm);rArm=null;b.textContent='↺';DN={key:'',ks:[]};try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}
   cur=0;deck(0);nowSig='';nowPanel()});
 /* ---------- Calendar export (.ics with an alert on every step) ---------- */
 function ics(){
@@ -728,8 +748,12 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.3';
+const APP_VERSION='2.4';
 const RELEASES=[
+ {v:'2.4',date:'29 Nov 2026',title:'Steady controls',notes:[
+  ['📌','Bake Day arrows and buttons stay put above the menu'],
+  ['↺','Reset ticks is now a small round button'],
+  ['📜','What\'s new shows every version; tap older ones to open']]},
  {v:'2.3',date:'29 Nov 2026',title:'Tidier pantry',notes:[
   ['🔥','My Kitchen: pick your one oven'],
   ['🧂','Keep several yeasts and salts, pick per batch'],
@@ -752,20 +776,24 @@ const RELEASES=[
   ['⭐','Bake log: rate each bake and reuse a good plan'],
   ['🛠️','Fixed the step arrows, header spacing and slow updates']]}
 ];
-function splash(list){
-  if(!list.length)return;const r=list[0],more=list.length-1;
-  const notes=list.flatMap(x=>x.notes);
+function splash(nOpen){
+  /* every release, newest first: the first nOpen (new to you) expanded, older ones collapsed */
+  nOpen=Math.max(1,Math.min(nOpen||1,RELEASES.length));const top=RELEASES[0];
+  const notes=(x,d)=>`<ul>${x.notes.map((n,i)=>`<li style="animation-delay:${d+i*60}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>`;
   const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
-  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(r.v)}</span><h2>${esc(r.title)}</h2><div class="dt">${esc(r.date)}</div>
-    <ul>${notes.map((n,i)=>`<li style="animation-delay:${120+i*70}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>
-    ${more?`<p class="older">Includes ${more} earlier update${more>1?'s':''} you missed</p>`:''}<button type="button" class="btn">Let's bake 🍕</button></div>`;
-  el.querySelector('button').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('button').focus();
+  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(top.v)}</span><h2>${esc(top.title)}</h2>
+    ${RELEASES.map((r,i)=>`<details class="rel"${i<nOpen?' open':''}><summary><b>Version ${esc(r.v)}</b><span>${esc(r.title)}</span><small>${esc(r.date)}</small></summary>${notes(r,120)}</details>`).join('')}
+    <button type="button" class="btn">Let's bake 🍕</button></div>`;
+  el.querySelector('.btn').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('.btn').focus({preventScroll:true});
 }
-$('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(RELEASES.slice(0,1)));
+$('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(1));
 (()=>{let seen=null,used=false;try{seen=localStorage.getItem('pdSeen');used=['pdPlan','pdKitchen','ooniDough2'].some(k=>localStorage.getItem(k))}catch(e){}
   try{localStorage.setItem('pdSeen',APP_VERSION)}catch(e){}
   if(seen===APP_VERSION||(!seen&&!used))return; // up to date, or a brand-new install
-  const i=RELEASES.findIndex(r=>r.v===seen);splash(RELEASES.slice(0,i<0?RELEASES.length:i).slice(0,3))})();
+  const i=RELEASES.findIndex(r=>r.v===seen);splash(i<0?RELEASES.length:i)})();
+const dockFit=()=>{const v=document.querySelector('.views'),fixed=getComputedStyle(v).position==='fixed';
+  document.documentElement.style.setProperty('--tabH',(fixed?v.offsetHeight:0)+'px')};
+addEventListener('resize',dockFit);addEventListener('orientationchange',dockFit);setTimeout(dockFit,0);
 stars();logList();
 calc();
 const midBatch=DN.ks.length>0&&!stale;

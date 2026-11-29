@@ -1,5 +1,5 @@
 // Pizza Dough Planner service worker. Bump VERSION on every release.
-const VERSION = 'v2.3';
+const VERSION = 'v2.4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

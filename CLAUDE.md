@@ -13,6 +13,9 @@ Owner: Sherif. Pushing to `main` publishes it.
 - No explanatory paragraphs or hint text; the UI should be self-explanatory.
 - Bake Day must fit one iPhone screen without scrolling (step card above the bottom tab bar).
 - No permanent bars cluttering the screen.
+- Bake Day (iPhone): prev/next arrows and the See all steps / Add to Calendar / ↺ row are pinned just above the bottom menu and must never move between steps (fixed, using --tabH). Keep that button row on one line.
+- What's new lists every release newest first: unseen versions expanded at the top, older ones collapsed (<details>).
+- Work on `main` only; don't leave changes on side branches.
 
 ## Structure
 - Four tabs: My Kitchen (K, `pdKitchen`; owns oven choice via default oven), Dough Plan (S, `pdPlan`; no oven picker, Kitchen today = Summer/Winter/Proofing box only), Bake Day (ticks `pdDone`, timers `pdTimers`), Tips & Log (💡; view id `journal`; oven bake tips + bake log `pdLog`).
