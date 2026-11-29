@@ -16,6 +16,7 @@ Owner: Sherif. Pushing to `main` publishes it.
 - Bake Day (iPhone): prev/next arrows and the See all steps / Add to Calendar / ↺ row are pinned just above the bottom menu and must never move between steps (fixed, using --tabH). Keep that button row on one line.
 - What's new lists every release newest first: unseen versions expanded at the top, older ones collapsed (<details>).
 - Add to Calendar exports only the 'Take the dough out' step (k:'tp', cold method); the button is hidden otherwise.
+- Any tip that fits a particular step goes on that step as `tip:` (💡 toggle on the card), not in a general list. Tips & Log shows the oven quick reference plus every step tip.
 - Work on `main` only; don't leave changes on side branches.
 
 ## Structure

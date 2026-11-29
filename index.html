@@ -271,6 +271,9 @@ header.band::after{height:4px}
 .ck li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;border-radius:50%;border:2px solid var(--tom);box-sizing:border-box}
 .sc.done .ck li::before{background:var(--basil);border-color:var(--basil)}
 @media(max-width:600px){.ck{gap:4px}.ck li{font-size:15px}}
+.tipbox{background:#f6c94522;border:1px solid #f6c94566;border-left:4px solid #f6c945;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.4}
+.tipb{min-width:44px;padding:0 10px;font-size:18px}.tipb.on{background:#f6c945;border-color:#f6c945}
+#ovenTips li b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -570,7 +573,7 @@ function calc(){
   t+=KD.min*M;
   add(t,{k:'bk',dg:'cover',title:'First rise (bulk)',min:Math.round(bulkH*60),amts:[],body:`Shape the dough into a smooth mass, cover it with a damp cloth or lid and leave it at room temp (${S.room}°C).`,src:st.avpn?'AVPN: rest covered with a damp cloth':''});
   t+=bulkH*36e5;
-  add(t,{k:'dv',dg:'divide',title:'Divide & ball',amts:[[`× ${S.count} balls`,ballW,aBall]],tool:'ball',body:'Divide, then tuck the edges under into tight, smooth balls. Into a lightly oiled, lidded tray.',src:st.avpn?'AVPN: 200 g ball → 22–24 cm; 280 g → 28–35 cm':''});
+  add(t,{k:'dv',dg:'divide',title:'Divide & ball',amts:[[`× ${S.count} balls`,ballW,aBall]],tool:'ball',body:'Divide, then tuck the edges under into tight, smooth balls. Into a lightly oiled, lidded tray.',tip:"Don't over-flour the storage boxes: a light dusting is enough. Too much dries the balls and ends up burning on the base.",src:st.avpn?'AVPN: 200 g ball → 22–24 cm; 280 g → 28–35 cm':''});
   if(cold){
     const fh=Math.max(B-temper*36e5-t,36e5);
     add(t+5*M,{k:'fr',dg:'fridge',title:'Into the fridge',min:Math.round(fh/M),amts:[],body:`Cover tightly and refrigerate at ${S.fridge}°C. The cold slows the yeast and builds flavour.`});
@@ -588,19 +591,20 @@ function calc(){
     ny?'Press from the centre into a small disc, leaving a slim rim':'Press from the centre into a small disc, leaving a 1–2 cm rim',
     'Slap it between your hands to shake off loose flour',
     ny?'Stretch it thin and wide over your knuckles':'Stretch it over your knuckles, turning as you go'],
-    {src:st.avpn?'AVPN: by hand only, rim 1–2 cm, centre ~3 mm':''});
+    {src:st.avpn?'AVPN: by hand only, rim 1–2 cm, centre ~3 mm':'',tip:"If the base rips, pinch the tear closed. If it won't hold, fold it in half and bake it as a calzone."});
   L('pl','flour',B-3*M,'Onto the peel',[
     `Dust the peel well so the base can't stick, then sprinkle ${dustN} under its front edge`,
     'Slide the peel underneath in one smooth push',
     `Stretch it to ${S.size}″ (${cm} cm)`,
-    ny?'Pop any big bubbles':'Pop big bubbles in the middle; leave the rim alone']);
+    ny?'Pop any big bubbles':'Pop big bubbles in the middle; leave the rim alone'],
+    {tip:`If it sticks, lift the edge and blow or sprinkle a little more ${dustN} underneath before launching.`});
   L('bake','bake',B,'Top & bake',[
     'Top quickly and lightly',
     'Shake the peel: it should slide freely',
     'Launch in one quick push-and-pull',
     `${ny?'Rotate every 45–60 s':'Turn every 20–30 s'}; done in ${st.time}`,
     ...(fuel?[String(fuel).replace(/\.$/,'')]:[])],
-    {min:st.bake,src:st.avpn?'AVPN: 60–90 s on the oven floor':''});
+    {min:st.bake,src:st.avpn?'AVPN: 60–90 s on the oven floor':'',tip:'Between pizzas, let the stone recover for 1–2 min and check it again with the IR thermometer.'});
   ev.sort((a,b)=>a.t-b.t);
   C={yeast,ballW,count:S.count,fW,yname,total};
 
@@ -622,7 +626,7 @@ function calc(){
   $('tot').textContent=`${Math.round(total)} g · ${S.count} × ${ballW} g (AVPN ${aBall})`;
   $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>That start time has already passed. Pick a later eating time or a shorter ferment.</li>':'');
   EV=ev;cur=Math.min(cur,ev.length-1);deck(0);
-  $('ovenTips').innerHTML=`<h3>${esc(ov.n)} bake tips</h3><ul><li>${esc(fuel)}</li><li>Stone ${st.floor}, dome ${st.dome}. Bake time ${st.time}.</li><li>Let the stone recover 1–2 min between pizzas and check it again with the IR gun.</li></ul><h3>If things go wrong</h3><ul><li>Base rips while stretching: pinch the tear closed. If it won't hold, fold it in half and bake it as a calzone.</li><li>Base sticks to the peel: lift the edge and blow or sprinkle a little more ${esc(DUST[S.dust].n.toLowerCase())} underneath before launching.</li></ul>`;
+  $('ovenTips').innerHTML=`<h3>${esc(ov.n)} bake tips</h3><ul><li>${esc(fuel)}</li><li>Stone ${st.floor}, dome ${st.dome}. Bake time ${st.time}.</li></ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).map(x=>`<li><b>${esc(x.title)}:</b> ${esc(x.tip)}</li>`).join('')}</ul>`:''}`;
   $('mkSum').textContent=`${S.count} × ${S.size}″ ${st.n} · ${MET[S.method].n} · ${ov.n}`;
   lastText=`PIZZERIA DA ANTOUN: ${S.count} × ${S.size}″ ${st.n} (${ov.n})\n${MET[S.method].n}, ${S.hours} h · ${S.hyd}% hydration\n\n`+(preRows?`${S.method.toUpperCase()}:\n`+preRows.map(x=>`- ${x[0]}: ${g(x[1])} g`).join('\n')+'\n\nFINAL DOUGH:\n':'')+rows.map(x=>`- ${x[0]}: ${g(x[1])} g${x[2]?' ('+x[2]+')':''}`).join('\n')+`\nTotal: ${Math.round(total)} g\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}${e.amts.length?' ['+e.amts.map(a=>g(a[1])+' g '+a[0]).join(', ')+']':''}\n   ${e.body}`).join('\n');
   save();BK=S.bake+'|'+S.method+'|'+S.hours+'|'+S.count;nowPanel();
@@ -631,13 +635,13 @@ function calc(){
 function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div class="scc"><div class="scb">
     <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
     <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
-    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
+    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}${e.tip?`<div class="tipbox" hidden>💡 ${esc(e.tip)}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
     ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${g(a[1])} g</b>${esc(a[0])}${a[2]?`<i>AVPN default: ${esc(a[2])}</i>`:''}</span>`).join('')}</div>`:''}
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
     ${e.tool==='ball'?`<div class="tool"><label>Dough weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
     </div><div class="sca">
     ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
-    <div class="acts"><button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div></div>
+    <div class="acts">${e.tip?`<button type="button" class="btn ghost tipb" data-tipb aria-label="Show tip" aria-expanded="false">💡</button>`:''}<button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div></div>
     <button type="button" class="link" id="showAll">See all steps</button>
   </div></article>`}
 function fitCard(){const r=document.documentElement.style,d=$('deck'),nx=$('next');
@@ -789,8 +793,13 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.10';
+const APP_VERSION='2.11';
 const RELEASES=[
+ {v:'2.11',date:'29 Nov 2026',title:'Tips where you need them',notes:[
+  ['💡','Tap the bulb on a step to see its tip'],
+  ['📦','New tip on Divide & ball: don\'t over-flour the boxes'],
+  ['🔥','Top & bake tip: let the stone recover between pizzas'],
+  ['📋','Tips & Log lists every step tip in one place']]},
  {v:'2.10',date:'29 Nov 2026',title:'No more sticking',notes:[
   ['🪵','Onto the peel: dust it well so the base can\'t stick'],
   ['🩹','Tips & Log: what to do if the base rips or sticks']]},
@@ -855,6 +864,8 @@ const dockFit=()=>{const v=document.querySelector('.views'),fixed=getComputedSty
 addEventListener('resize',()=>{dockFit();fitCard()});addEventListener('orientationchange',()=>{dockFit();setTimeout(fitCard,300)});setTimeout(()=>{dockFit();fitCard()},0);
 try{const fro=new ResizeObserver(()=>fitCard());fro.observe($('now'));fro.observe(document.querySelector('.views'))}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('[data-v]'))setTimeout(fitCard,50)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tipb]');if(!b)return;const box=b.closest('.sc').querySelector('.tipbox');if(!box)return;
+  box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.classList.toggle('on',!box.hidden);if(!box.hidden)box.scrollIntoView({block:'nearest'})});
 stars();logList();
 calc();
 const midBatch=DN.ks.length>0&&!stale;
