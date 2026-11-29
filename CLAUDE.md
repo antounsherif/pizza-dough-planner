@@ -15,5 +15,6 @@ Owner: Sherif. Pushing to `main` publishes it.
 - No permanent bars cluttering the screen.
 
 ## Structure
-- Three tabs: My Kitchen (K, `pdKitchen`), Dough Plan (S, `pdPlan`), Bake Day (ticks `pdDone`, log `pdLog`, timers `pdTimers`).
+- Four tabs: My Kitchen (K, `pdKitchen`; owns oven choice via default oven), Dough Plan (S, `pdPlan`; no oven picker, Kitchen today = Summer/Winter/Proofing box only), Bake Day (ticks `pdDone`, timers `pdTimers`), Journal (oven bake tips + bake log `pdLog`).
+- Keep Bake Day free of extra sections; anything that isn't the current step goes in Journal.
 - Don't put a `data-v` attribute on body/containers: `[data-v]` is the tab-switch click selector.

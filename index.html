@@ -232,6 +232,8 @@ header.band::after{height:4px}
 .now{cursor:pointer}
 .allbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @media(max-width:900px){.mk{display:none}}
+#startHint{color:var(--tom);font-weight:700;font-size:15px;margin-top:8px}#startHint.late{color:#e33}
+#vJournal .oven,#vJournal .log{max-width:960px;margin:0 auto 18px}
 </style>
 </head>
 <body>
@@ -247,7 +249,7 @@ header.band::after{height:4px}
   <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
   <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
   <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizzeria da Antoun</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
-  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button></nav>
+  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>📖</i>Journal</button></nav>
 </header>
 
 <main class="kv view" id="vKitchen" hidden>
@@ -284,16 +286,14 @@ header.band::after{height:4px}
 
 <main class="wrap view" id="vSetup">
   <form class="panel" id="f" onsubmit="return false">
-    <fieldset><label class="lab" for="bake">When do you want to eat?</label><input type="datetime-local" id="bake"></fieldset>
-    <fieldset><legend>Oven <small><button type="button" class="link sm" data-v="kitchen">edit ovens</button></small></legend><div class="chips" id="oven"></div></fieldset>
+    <fieldset><label class="lab" for="bake">When do you want to eat?</label><input type="datetime-local" id="bake"><div id="startHint"></div></fieldset>
     <fieldset><legend>Style</legend><div class="chips" id="style"></div><p class="hint" id="styleHint"></p></fieldset>
     <fieldset><legend>Pizza size <small id="ballInfo"></small></legend><div class="chips" id="size"></div></fieldset>
     <fieldset><div class="lab">How many pizzas</div>
       <div class="step"><button type="button" id="minus" aria-label="Fewer">−</button><b id="count">4</b><button type="button" id="plus" aria-label="More">+</button></div></fieldset>
     <fieldset><legend>Fermentation</legend><div class="chips" id="method"></div><p class="hint" id="methodHint"></p></fieldset>
     <fieldset><label class="lab" for="hours">How long it sits (mix → bake) <small id="hoursV"></small></label><input type="range" id="hours"><p class="hint" id="hoursHint"></p></fieldset>
-    <fieldset><legend>Kitchen today <small id="roomV"></small></legend><div class="chips" id="season"></div>
-      <input type="range" id="room" min="10" max="32" step="1" aria-label="Room temperature for this batch"><p class="hint" id="roomHint"></p></fieldset>
+    <fieldset><legend>Kitchen today <small id="roomV"></small></legend><div class="chips" id="season"></div></fieldset>
     <fieldset><label class="lab" for="flour">Flour <small><button type="button" class="link sm" data-v="kitchen">edit pantry</button></small></label><select id="flour"></select><p class="hint" id="flourHint"></p></fieldset>
     <fieldset><label class="lab" for="hyd">Hydration <small id="hydV"></small></label><input type="range" id="hyd" min="55" max="80" step="1"></fieldset>
     <div class="two">
@@ -321,6 +321,10 @@ header.band::after{height:4px}
   <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
   <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button> <button type="button" class="btn go" id="icsBtn">📅 Add to Calendar</button> <button type="button" class="btn ghost" id="resetDone" hidden>↺ Reset ticks</button></div>
   <div class="all" id="all"></div>
+  <p class="foot">Sources: Neapolitan ratios, mixing order, ball weights, kneading times and oven temperatures come from the AVPN International Regulations (<a href="https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf">Disciplinare 2024</a>) and the AVPN <a href="https://www.pizzanapoletana.org/en/ricetta_pizza_napoletana">official recipe</a>. Yeast amounts follow the AVPN yeast table (1.5 g fresh per litre of water for 8 h at 23°C, 0.3 g for 24 h) and its note that small batches need relatively more yeast. Fridge, poolish, biga and New York timings are standard home practice; AVPN doesn't regulate them. Go by how the dough looks and feels, not just the clock.</p>
+</section>
+
+<main class="band view" id="vJournal" hidden>
   <div class="oven" id="ovenTips"></div>
   <section class="log" id="logBox"><h3>How did it go?</h3>
     <div class="chips" id="stars"></div>
@@ -328,8 +332,7 @@ header.band::after{height:4px}
     <div class="acts"><button type="button" class="btn go" id="logSave">Save to bake log</button></div>
     <div id="logList"></div>
   </section>
-  <p class="foot">Sources: Neapolitan ratios, mixing order, ball weights, kneading times and oven temperatures come from the AVPN International Regulations (<a href="https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf">Disciplinare 2024</a>) and the AVPN <a href="https://www.pizzanapoletana.org/en/ricetta_pizza_napoletana">official recipe</a>. Yeast amounts follow the AVPN yeast table (1.5 g fresh per litre of water for 8 h at 23°C, 0.3 g for 24 h) and its note that small batches need relatively more yeast. Fridge, poolish, biga and New York timings are standard home practice; AVPN doesn't regulate them. Go by how the dough looks and feels, not just the clock.</p>
-</section>
+</main>
 
 
 <script>
@@ -364,12 +367,14 @@ try{const j=JSON.parse(localStorage.getItem('pdKitchen')||'null');if(j)K={...KDE
   else if(old){for(const k of ['fridge','knead','dust','yeast','salt','water'])if(old[k]!=null)K[k]=old[k];
     if(old.oven){K.ovens=[old.oven];K.def=old.oven}if(old.flour&&!K.flours.includes(old.flour))K.flours.unshift(old.flour)}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('pdPlan')||'null')||old;if(j)S={...DEF,...j}}catch(e){}
+K.ovens=K.ovens.filter(id=>OV.some(o=>o.id===id));if(!K.ovens.length)K.ovens=[KDEF.def];if(!K.ovens.includes(K.def))K.def=K.ovens[0];
+K.flours=K.flours.filter(id=>FL.some(f=>f.id===id));if(!K.flours.length)K.flours=[...KDEF.flours];
 if(!K.ovens.includes(S.oven))S.oven=K.def;
 if(!K.flours.includes(S.flour))S.flour=K.flours[0];
 const stale=new Date(S.bake).getTime()<Date.now()-12*36e5;
 if(stale){S.bake=local(tmr);S.season=autoSeason}
 const seasonT=s=>s==='summer'?K.summer:s==='winter'?K.winter:s==='box'?K.boxT:S.room;
-const applyRoom=()=>{if(S.season==='box'&&K.box!=='yes')S.season=autoSeason;S.room=seasonT(S.season)};
+const applyRoom=()=>{if(!['summer','winter','box'].includes(S.season)||(S.season==='box'&&K.box!=='yes'))S.season=autoSeason;S.room=seasonT(S.season)};
 applyRoom();
 const save=()=>{try{localStorage.setItem('pdPlan',JSON.stringify(S));localStorage.setItem('pdKitchen',JSON.stringify(K))}catch(e){}};
 
@@ -377,11 +382,11 @@ const chips=(key,list)=>{$(key).innerHTML=list.map(o=>`<label class="chip"><inpu
 const sel=(id,list)=>{$(id).innerHTML=list.map(o=>`<option value="${o.id}" ${S[id]===o.id?'selected':''}>${esc(o.n)}</option>`).join('')};
 const oven=()=>{const o=OV.find(o=>o.id===S.oven)||OV[0];return{...o,pre:Number(K.pre[o.id])||o.pre}};
 const sizes=()=>{const m=oven().max;if(S.size>m)S.size=m;chips('size',[10,12,14,16,18].filter(s=>s<=m).map(s=>({id:s,n:`${s}″ · ${Math.round(s*2.54)} cm`})))};
-const planOvens=()=>{if(!K.ovens.includes(S.oven))S.oven=K.def;$('oven').innerHTML=OV.filter(o=>K.ovens.includes(o.id)).map(o=>`<label class="chip"><input type="radio" name="oven" value="${o.id}" ${S.oven===o.id?'checked':''}><span>${esc(o.b+' '+o.n)}</span></label>`).join('');sizes()};
+const planOvens=()=>{S.oven=K.ovens.includes(K.def)?K.def:K.ovens[0];sizes()};
 const planFlours=()=>{if(!K.flours.includes(S.flour))S.flour=K.flours[0];sel('flour',FL.filter(f=>K.flours.includes(f.id)))};
-const seasonChips=()=>chips('season',[{id:'summer',n:`☀️ Summer ${K.summer}°C`},{id:'winter',n:`❄️ Winter ${K.winter}°C`},...(K.box==='yes'?[{id:'box',n:`📦 Proofing box ${K.boxT}°C`}]:[]),{id:'custom',n:'Custom'}]);
+const seasonChips=()=>chips('season',[{id:'summer',n:`☀️ Summer ${K.summer}°C`},{id:'winter',n:`❄️ Winter ${K.winter}°C`},...(K.box==='yes'?[{id:'box',n:`📦 Proofing box ${K.boxT}°C`}]:[])]);
 chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();seasonChips();
-const R=['hours','room','hyd','saltp','oil','sugar'];
+const R=['hours','hyd','saltp','oil','sugar'];
 const setRanges=()=>{const m=MET[S.method];S.hours=Math.min(m.max,Math.max(m.min,S.hours));$('hours').min=m.min;$('hours').max=m.max;$('hours').step=S.method==='cold'?6:1;R.forEach(k=>$(k).value=S[k]);$('bake').value=S.bake};
 setRanges();
 
@@ -537,7 +542,6 @@ function calc(){
   /* ---------- render ---------- */
   $('ballInfo').textContent=`${ballW} g balls`;$('count').textContent=S.count;
   $('hoursV').textContent=S.hours+' h';$('roomV').textContent=S.room+'°C';
-  $('roomHint').textContent=S.season==='custom'?'Custom for this batch only. Your kitchen settings stay the same.':'From My Kitchen. Drag the slider to override it for this batch.';
   $('kFrom').textContent=`From My Kitchen: ${YT[S.yeast].n.toLowerCase()} yeast · ${SALT.find(x=>x.id===S.salt).n.toLowerCase()} · ${KN[S.knead].n.toLowerCase()} · fridge ${S.fridge}°C · ${ov.n} preheat ${ov.pre} min.`;
   $('hydV').textContent=S.hyd+'%';$('saltpV').textContent=S.saltp.toFixed(1)+'%';$('oilV').textContent=S.oil+'%';$('sugarV').textContent=S.sugar+'%';
   $('styleHint').textContent=st.h;$('methodHint').textContent=MET[S.method].h;
@@ -545,7 +549,7 @@ function calc(){
   $('flourHint').textContent=fl.t;
   const ok=st.avpn&&!w.some(x=>x.startsWith('AVPN')||x.includes('AVPN'));
   $('badge').textContent=st.avpn?(ok?'Within AVPN rules':'Neapolitan, outside AVPN rules'):'Home style (not AVPN)';$('badge').className='badge'+(ok?'':' off');
-  const st0=ev[0].t;$('startT').textContent=fT(st0);$('startD').textContent=fD(st0);
+  const st0=ev[0].t;$('startHint').textContent=`⏰ Start mixing ${fD(st0)} · ${fT(st0)}`;$('startHint').classList.toggle('late',st0<new Date());$('startT').textContent=fT(st0);$('startD').textContent=fD(st0);
   const px=18+S.size*2.2,shown=Math.min(S.count,10);
   $('balls').innerHTML=Array.from({length:shown},(_,i)=>`<span class="ball" style="width:${px}px;height:${px}px;animation-delay:${i*40}ms"></span>`).join('')+(S.count>shown?`<span class="more">+${S.count-shown}</span>`:'');
   const tr=x=>`<tr><td><span class="n">${esc(x[0])}</span><span class="d">${esc(x[2])}</span></td><td class="g">${g(x[1])}<small>g</small></td><td class="a">${esc(x[3]||'')}</td></tr>`;
@@ -570,7 +574,7 @@ function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre'
     <div class="acts"><button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div>
     <button type="button" class="link" id="showAll">See all steps</button>
   </div></article>`}
-function deck(dir){
+function deck(dir){setTimeout(()=>nowPanel(),0);
   const e=EV[cur];$('deck').innerHTML=card(e,cur);
   const c=$('deck').firstElementChild;if(dir)c.classList.add(dir>0?'fn':'fp');
   $('prev').disabled=cur===0;$('next').disabled=cur===EV.length-1;
@@ -594,9 +598,9 @@ function paintTimers(){
     b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':''}
 }
 function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
-const VMAP={setup:'plan',make:'bake'};
-function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake'].includes(v))v='plan';const m=v==='bake';
-  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;document.body.classList.toggle('make',m);document.body.dataset.view=v;
+const VMAP={setup:'plan',make:'bake',tips:'journal',log:'journal'};
+function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake','journal'].includes(v))v='plan';const m=v==='bake';
+  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';document.body.classList.toggle('make',m);document.body.dataset.view=v;
   if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
   for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}window.scrollTo(0,0)}}
@@ -640,7 +644,7 @@ document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.data
   if(k==='method'){S.hours=MET[S.method].def;cur=0;setRanges()}
   if(k==='season'){applyRoom();setRanges()}
   calc()});
-document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);if(k==='room'){S.season='custom';seasonChips()}calc()}else if(k==='dilY'||k==='actW')tools()});
+document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);calc()}else if(k==='dilY'||k==='actW')tools()});
 $('minus').addEventListener('click',()=>{S.count=Math.max(1,S.count-1);calc()});
 $('plus').addEventListener('click',()=>{S.count=Math.min(30,S.count+1);calc()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
@@ -654,8 +658,9 @@ let nowSig='';
 function nowPanel(){
   if(!EV.length||!$('now'))return;
   const n=Date.now(),i=nowIdx(),e=EV[i],done=EV.filter(x=>isDone(x.k)).length,pct=Math.round(done/EV.length*100);
+  $('now').hidden=!!e&&i===0&&e.t>n&&cur!==0;
   let h;
-  if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate this bake below so you can repeat (or fix) it next time.</p>`}
+  if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate it in the Journal tab.</p>`}
   else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${rel(e.t-n)}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
   else{const late=n-e.t>15*6e4;const nx=EV.slice(i+1).find(x=>!isDone(x.k));
     $('now').dataset.open=i;h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
@@ -713,8 +718,15 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.0';
+const APP_VERSION='2.1';
 const RELEASES=[
+ {v:'2.1',date:'29 Nov 2026',title:'Tidier planning',notes:[
+  ['📖','New Journal tab: bake tips and your bake log'],
+  ['⏰','Start time now shows next to when you want to eat'],
+  ['🔥','Dough Plan uses your default oven from My Kitchen'],
+  ['🌡️','Kitchen today: just Summer, Winter or Proofing box'],
+  ['⏳','"Starts in" countdown shows on step 1 only'],
+  ['📱','Bake Day fits on one screen, no scrolling']]},
  {v:'2.0',date:'29 Nov 2026',title:'A whole new kitchen',notes:[
   ['🍕','New name: Pizzeria da Antoun'],
   ['⚙️','My Kitchen: set your ovens, temps and pantry once'],
