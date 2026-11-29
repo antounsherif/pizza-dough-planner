@@ -271,6 +271,7 @@ header.band::after{height:4px}
 .ck li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;border-radius:50%;border:2px solid var(--tom);box-sizing:border-box}
 .sc.done .ck li::before{background:var(--basil);border-color:var(--basil)}
 @media(max-width:600px){.ck{gap:4px}.ck li{font-size:15px}}
+.tipbox div+div{margin-top:6px;padding-top:6px;border-top:1px solid #f6c94544}
 .tipbox{background:#f6c94522;border:1px solid #f6c94566;border-left:4px solid #f6c945;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.4}
 .tipb{min-width:44px;padding:0 10px;font-size:18px}.tipb.on{background:#f6c945;border-color:#f6c945}
 #ovenTips li b{color:var(--ink)}
@@ -604,7 +605,7 @@ function calc(){
     'Launch in one quick push-and-pull',
     `${ny?'Rotate every 45–60 s':'Turn every 20–30 s'}; done in ${st.time}`,
     ...(fuel?[String(fuel).replace(/\.$/,'')]:[])],
-    {min:st.bake,src:st.avpn?'AVPN: 60–90 s on the oven floor':'',tip:'Between pizzas, let the stone recover for 1–2 min and check it again with the IR thermometer.'});
+    {min:st.bake,src:st.avpn?'AVPN: 60–90 s on the oven floor':'',tip:['Turning: slide the peel under the left edge, pull it towards you as you turn, then push it back in.','Between pizzas, let the stone recover for 1–2 min and check it again with the IR thermometer.']});
   ev.sort((a,b)=>a.t-b.t);
   C={yeast,ballW,count:S.count,fW,yname,total};
 
@@ -626,7 +627,7 @@ function calc(){
   $('tot').textContent=`${Math.round(total)} g · ${S.count} × ${ballW} g (AVPN ${aBall})`;
   $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>That start time has already passed. Pick a later eating time or a shorter ferment.</li>':'');
   EV=ev;cur=Math.min(cur,ev.length-1);deck(0);
-  $('ovenTips').innerHTML=`<h3>${esc(ov.n)} bake tips</h3><ul><li>${esc(fuel)}</li><li>Stone ${st.floor}, dome ${st.dome}. Bake time ${st.time}.</li></ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).map(x=>`<li><b>${esc(x.title)}:</b> ${esc(x.tip)}</li>`).join('')}</ul>`:''}`;
+  $('ovenTips').innerHTML=`<h3>${esc(ov.n)} bake tips</h3><ul><li>${esc(fuel)}</li><li>Stone ${st.floor}, dome ${st.dome}. Bake time ${st.time}.</li></ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).flatMap(x=>[].concat(x.tip).map(t=>`<li><b>${esc(x.title)}:</b> ${esc(t)}</li>`)).join('')}</ul>`:''}`;
   $('mkSum').textContent=`${S.count} × ${S.size}″ ${st.n} · ${MET[S.method].n} · ${ov.n}`;
   lastText=`PIZZERIA DA ANTOUN: ${S.count} × ${S.size}″ ${st.n} (${ov.n})\n${MET[S.method].n}, ${S.hours} h · ${S.hyd}% hydration\n\n`+(preRows?`${S.method.toUpperCase()}:\n`+preRows.map(x=>`- ${x[0]}: ${g(x[1])} g`).join('\n')+'\n\nFINAL DOUGH:\n':'')+rows.map(x=>`- ${x[0]}: ${g(x[1])} g${x[2]?' ('+x[2]+')':''}`).join('\n')+`\nTotal: ${Math.round(total)} g\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}${e.amts.length?' ['+e.amts.map(a=>g(a[1])+' g '+a[0]).join(', ')+']':''}\n   ${e.body}`).join('\n');
   save();BK=S.bake+'|'+S.method+'|'+S.hours+'|'+S.count;nowPanel();
@@ -635,7 +636,7 @@ function calc(){
 function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div class="scc"><div class="scb">
     <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
     <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
-    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}${e.tip?`<div class="tipbox" hidden>💡 ${esc(e.tip)}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
+    <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}${e.tip?`<div class="tipbox" hidden>${[].concat(e.tip).map(t=>`<div>💡 ${esc(t)}</div>`).join('')}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
     ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${g(a[1])} g</b>${esc(a[0])}${a[2]?`<i>AVPN default: ${esc(a[2])}</i>`:''}</span>`).join('')}</div>`:''}
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
     ${e.tool==='ball'?`<div class="tool"><label>Dough weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
@@ -798,7 +799,7 @@ const RELEASES=[
  {v:'2.11',date:'29 Nov 2026',title:'Tips where you need them',notes:[
   ['💡','Tap the bulb on a step to see its tip'],
   ['📦','New tip on Divide & ball: don\'t over-flour the boxes'],
-  ['🔥','Top & bake tip: let the stone recover between pizzas'],
+  ['🔥','Top & bake tips: turning with the peel, and stone recovery'],
   ['📋','Tips & Log lists every step tip in one place']]},
  {v:'2.10',date:'29 Nov 2026',title:'No more sticking',notes:[
   ['🪵','Onto the peel: dust it well so the base can\'t stick'],
