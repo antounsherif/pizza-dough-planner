@@ -243,6 +243,18 @@ header.band::after{height:4px}
 @media(max-width:900px){.mk{display:none}}
 #startHint{color:var(--tom);font-weight:700;font-size:15px;margin-top:8px}#startHint.late{color:#e33}
 #vJournal .oven,#vJournal .log{max-width:960px;margin:0 auto 18px}
+/* ---- Bake Day step card: Mark done + timer always visible, long text scrolls inside the card ---- */
+.sca{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.sca .acts,.sca .tmr{margin:0}
+@media(max-width:900px){
+ #deck .sc{max-height:var(--availH,none);overflow:hidden}
+ #deck .scc{display:flex;flex-direction:column;min-height:0;max-height:calc(var(--availH,100vh) - 26px)}
+ #deck .scb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);padding-bottom:6px}
+ #deck .sca{flex:none}
+ .now{padding:12px 16px;margin-bottom:10px}
+ .now h3{font-size:20px;margin:4px 0 2px}.now p{font-size:14px;margin:0}
+ .now .nx{margin-top:6px;padding-top:6px;font-size:13px}.now .pbar{margin-top:8px}
+}
 /* ---- Bake Day dock: arrows + buttons pinned just above the bottom menu (iPhone) ---- */
 @media(max-width:900px){
  #vMake{padding-bottom:calc(var(--dockH,118px) + 12px)}
@@ -592,23 +604,28 @@ function calc(){
   save();BK=S.bake+'|'+S.method+'|'+S.hours+'|'+S.count;nowPanel();
 }
 
-function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div>
+function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div class="scc"><div class="scb">
     <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
     <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
     <h3>${esc(e.title)}</h3>${e.src?`<div class="src">${esc(e.src)}</div>`:''}<p>${esc(e.body)}</p>
     ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${g(a[1])} g</b>${esc(a[0])}${a[2]?`<i>AVPN default: ${esc(a[2])}</i>`:''}</span>`).join('')}</div>`:''}
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
     ${e.tool==='ball'?`<div class="tool"><label>Dough weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
+    </div><div class="sca">
     ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
-    <div class="acts"><button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div>
+    <div class="acts"><button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div></div>
     <button type="button" class="link" id="showAll">See all steps</button>
   </div></article>`}
-function deck(dir){setTimeout(()=>nowPanel(),0);
+function fitCard(){const r=document.documentElement.style,d=$('deck'),nx=$('next');
+  if(!d||!nx||innerWidth>900||$('vMake').hidden){r.removeProperty('--availH');return}
+  const lim=Math.min(nx.getBoundingClientRect().top,document.querySelector('#vMake .allbar').getBoundingClientRect().top);
+  r.setProperty('--availH',Math.max(200,Math.floor(lim-d.getBoundingClientRect().top-10))+'px')}
+function deck(dir){setTimeout(()=>{nowPanel();fitCard()},0);
   const e=EV[cur];$('deck').innerHTML=card(e,cur);
   const c=$('deck').firstElementChild;if(dir)c.classList.add(dir>0?'fn':'fp');
   $('prev').disabled=cur===0;$('next').disabled=cur===EV.length-1;
   $('all').innerHTML=EV.map((x,i)=>`<button type="button" class="ov${i===cur?' cur':''}${isDone(x.k)?' dn':''}" data-go="${i}"><b>${isDone(x.k)?'✓':i+1}</b><span>${esc(x.title)}<small>${fD(x.t)} · ${fT(x.t)}</small></span><em data-tk2="${x.k}"></em></button>`).join('');
-  tools();paintTimers();
+  tools();paintTimers();fitCard();
 }
 const go=i=>{if(i<0||i>=EV.length||i===cur)return;const d=i>cur?1:-1;cur=i;deck(d)};
 function tools(){
@@ -748,8 +765,11 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.6';
+const APP_VERSION='2.7';
 const RELEASES=[
+ {v:'2.7',date:'29 Nov 2026',title:'No more scrolling',notes:[
+  ['✅','Mark done and timers always sit on screen'],
+  ['📏','Steps fit above the arrows on every card']]},
  {v:'2.6',date:'29 Nov 2026',title:'Clearer countdowns',notes:[
   ['⏳','Over a day away? Countdowns now show days and hours']]},
  {v:'2.5',date:'29 Nov 2026',title:'One reminder that matters',notes:[
@@ -798,7 +818,9 @@ $('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').add
   const i=RELEASES.findIndex(r=>r.v===seen);splash(i<0?RELEASES.length:i)})();
 const dockFit=()=>{const v=document.querySelector('.views'),fixed=getComputedStyle(v).position==='fixed';
   document.documentElement.style.setProperty('--tabH',(fixed?v.offsetHeight:0)+'px')};
-addEventListener('resize',dockFit);addEventListener('orientationchange',dockFit);setTimeout(dockFit,0);
+addEventListener('resize',()=>{dockFit();fitCard()});addEventListener('orientationchange',()=>{dockFit();setTimeout(fitCard,300)});setTimeout(()=>{dockFit();fitCard()},0);
+try{const fro=new ResizeObserver(()=>fitCard());fro.observe($('now'));fro.observe(document.querySelector('.views'))}catch(e){}
+document.addEventListener('click',e=>{if(e.target.closest('[data-v]'))setTimeout(fitCard,50)});
 stars();logList();
 calc();
 const midBatch=DN.ks.length>0&&!stale;
