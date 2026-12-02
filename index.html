@@ -323,6 +323,11 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 .tipx{margin-top:8px;background:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
 /* sauces */
 .sa{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -20px #0006}
+.sah{cursor:pointer;position:relative}
+.spk{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 18px "Work Sans";border:2px solid var(--line);background:var(--bg);color:var(--ink);transition:transform .2s}
+.spk.on{background:var(--basil);border-color:var(--basil);color:#fff;transform:scale(1.05)}
+.sah>div{padding-right:40px}
+.sa.have{opacity:.7}
 .sa.need{border-color:var(--basil);box-shadow:0 0 0 2px var(--basil),0 14px 30px -18px #2f7d4a66}
 .sah{display:flex;gap:12px;align-items:center;padding:14px;background:linear-gradient(120deg,var(--sc) 0%,transparent 75%)}
 .jar{width:46px;height:56px;flex:none}
@@ -958,8 +963,10 @@ const TP=[
   tip:'Tear the burrata on straight from the fridge, after the bake.'}];
 const TCATS=['Cheese','Deli','Fresh','Tins & jars','Pantry'];
 const TGN={classic:'Classic',bianca:'Bianca',modern:'Modern'};
-let T={menu:{},got:{},sub:'pz',open:{}};
+let T={menu:{},got:{},sub:'pz',open:{},sp:{}};
 try{T={...T,...JSON.parse(localStorage.getItem('pdTop')||'{}')}}catch(e){}
+T.sp=T.sp||{};
+const tOn=(k,sau)=>k in T.sp?!!T.sp[k]:!!sau[k];
 const tSave=()=>{try{localStorage.setItem('pdTop',JSON.stringify(T))}catch(e){}};
 const tRes=r=>r==='@red'?(S.style==='ny'?'s:ny':'s:sm'):r==='@mozz'?(S.style==='ny'?'lmm':'fdl'):r;
 const tF=()=>(Number(S.size)||12)**2/144;
@@ -973,10 +980,10 @@ function tNeeds(){const f=tF(),raw={},sau={},used={};
   for(const p of TP){const c=T.menu[p.id]||0;if(!c)continue;
     for(const[r0,a]of[...p.b,...p.a]){const r=tRes(r0),v=a*f*c;
       if(r.startsWith('s:')){const k=r.slice(2);sau[k]=(sau[k]||0)+v;(used[k]=used[k]||[]).push(p.n)}else raw[r]=(raw[r]||0)+v}}
-  const batch={};
-  for(const[k,need]of Object.entries(sau)){const s=TS[k],m=Math.max(.5,Math.ceil(need*1.1/s.y*2)/2);batch[k]=m;
-    for(const[i,a]of s.ing)raw[i]=(raw[i]||0)+a*m}
-  return{raw,sau,batch,used}}
+  const batch={},on=Object.keys(TS).filter(k=>tOn(k,sau));
+  for(const k of Object.keys(TS)){const s=TS[k],need=sau[k];batch[k]=need?Math.max(.5,Math.ceil(need*1.1/s.y*2)/2):1}
+  for(const k of on)for(const[i,a]of TS[k].ing)raw[i]=(raw[i]||0)+a*batch[k];
+  return{raw,sau,batch,used,on}}
 /* little top-down pizza drawn from its toppings */
 function tRng(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function tSvg(p){const R=tRng(p.id),id='g'+p.id,pt=(rmax)=>{const a=R()*6.283,r=Math.sqrt(R())*rmax;return[50+Math.cos(a)*r,50+Math.sin(a)*r]};
@@ -998,8 +1005,8 @@ function tItems(list){return list.map(([r0,a])=>{const r=tRes(r0),v=a*tF();
   if(r.startsWith('s:')){const k=r.slice(2),s=TS[k];return`<li><i class="dot" style="background:${s.c}"></i><span><button type="button" class="sref" data-sauce="${k}">${esc(s.n)}</button></span><em>${tDisp(r,v)}</em></li>`}
   const t=TI[r];return`<li><i class="dot" style="background:${t.c||'var(--line)'}"></i><span>${esc(t.n)}</span><em>${tDisp(r,v)}</em></li>`}).join('')}
 function topRender(){const box=$('vTop');if(!box||box.hidden)return;
-  const{raw,sau,batch,used}=tNeeds(),tot=TP.reduce((s,p)=>s+(T.menu[p.id]||0),0),want=S.count,st=STY[S.style]||STY.neo;
-  const diff=tot-want,nSau=Object.keys(sau).length,nShop=Object.keys(raw).length;
+  const{raw,sau,batch,used,on}=tNeeds(),tot=TP.reduce((s,p)=>s+(T.menu[p.id]||0),0),want=S.count,st=STY[S.style]||STY.neo;
+  const diff=tot-want,nSau=on.length,nShop=Object.keys(raw).length;
   let h=`<div class="tmenu"><div class="tmh"><span class="big">${tot}<small> / ${want} pizzas</small></span><span class="sz${diff>0?' over':''}">${diff>0?`${diff} more than your dough`:`${S.size}″ · ${esc(st.n)}`}</span></div>
    <div class="tbar">${TP.filter(p=>T.menu[p.id]).map(p=>`<i style="flex:${T.menu[p.id]};background:${p.col}" title="${esc(p.n)}"></i>`).join('')}${diff<0?`<i style="flex:${-diff};background:transparent"></i>`:''}</div></div>
    <div class="tsub" role="tablist">${[['pz','🍕 Pizzas',tot],['sa','🫙 Sauces',nSau],['sh','🛒 Shopping',nShop]].map(([k,n,c])=>`<button type="button" role="tab" data-sub="${k}" class="${T.sub===k?'on':''}" aria-selected="${T.sub===k}">${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
@@ -1008,35 +1015,36 @@ function topRender(){const box=$('vTop');if(!box||box.hidden)return;
      <div class="qty"><button type="button" class="p" data-q="${p.id}" data-d="1" aria-label="One more ${esc(p.n)}">+</button><b>${c}</b><button type="button" data-q="${p.id}" data-d="-1" aria-label="One less ${esc(p.n)}"${c?'':' disabled style="opacity:.35"'}>−</button></div></div>
      ${op?`<div class="pzd"><div class="ph">🔥 Before the bake</div><ul class="il">${tItems(p.b)}</ul>${p.a.length?`<div class="ph af">✨ After the bake</div><ul class="il">${tItems(p.a)}</ul>`:''}
      ${p.tip?`<button type="button" class="tipb" data-tip="p${p.id}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-p${p.id}" hidden>${esc(p.tip)}</div>`:''}</div>`:''}</article>`}).join('')+'</div>'}
-  else if(T.sub==='sa'){const ks=Object.keys(TS).sort((a,b)=>(sau[b]?1:0)-(sau[a]?1:0));
-    h+='<div class="tgrid">'+ks.map(k=>{const s=TS[k],need=sau[k],m=batch[k]||1;
-      return`<article class="sa${need?' need':''}" id="sa-${k}" style="--sc:${s.c}55"><div class="sah">${tJar(s)}<div><h3>${esc(s.n)}</h3><div class="meta">${need?`<span class="pill need">Need ${tAmt(need,s.u)}</span>`:''}<span class="pill${s.safe?' safe':' keep'}">${s.safe?'⚠️ ':''}${esc(s.keep)}</span><span class="pill keep">${esc(s.ahead)}</span></div></div></div>
+  else if(T.sub==='sa'){const ks=Object.keys(TS).sort((a,b)=>(on.includes(b)?2:sau[b]?1:0)-(on.includes(a)?2:sau[a]?1:0));
+    h+='<div class="tgrid">'+ks.map(k=>{const s=TS[k],need=sau[k],m=batch[k]||1,o=on.includes(k);
+      return`<article class="sa${o?' need':need?' have':''}" id="sa-${k}" style="--sc:${s.c}55"><div class="sah" data-spk="${k}" role="switch" aria-checked="${o}"><span class="spk${o?' on':''}" aria-hidden="true">${o?'✓':'+'}</span>${tJar(s)}<div><h3>${esc(s.n)}</h3><div class="meta">${need?`<span class="pill${o?' need':' keep'}">${o?'Need':'In the fridge ·'} ${tAmt(need,s.u)}</span>`:''}<span class="pill${s.safe?' safe':' keep'}">${s.safe?'⚠️ ':''}${esc(s.keep)}</span><span class="pill keep">${esc(s.ahead)}</span></div></div></div>
        <div class="sab"><div class="bx">${m!==1?`×${m} batch · `:''}Makes ~${tAmt(s.y*m,s.u)}${used[k]?` · ${esc([...new Set(used[k])].join(', '))}`:''}</div>
        <ul class="il">${s.ing.map(([i,a])=>`<li><i class="dot" style="background:${TI[i].c||'var(--line)'}"></i><span>${esc(TI[i].n)}</span><em>${tAmt(a*m,TI[i].u)}</em></li>`).join('')}</ul>
        <ol>${s.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
        ${s.tip?`<button type="button" class="tipb" data-tip="s${k}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-s${k}" hidden>${esc(s.tip)}</div>`:''}</div></article>`}).join('')+'</div>'}
-  else{if(!tot)h+=`<div class="tempty"><span class="big">🛒</span>Add pizzas to fill your list<div class="tacts" style="justify-content:center"><button type="button" class="btn go" data-sub="pz">🍕 Pick pizzas</button></div></div>`;
-    else{const sk=Object.keys(sau);
-      h+='<div class="shop">'+(sk.length?`<section class="shc"><h3>🫙 Make ahead</h3><ul class="shl ahead">${sk.map(k=>`<li data-sauce="${k}"><span>${TS[k].e} ${esc(TS[k].n)}${batch[k]!==1?` <small>×${batch[k]}</small>`:''}</span><em>${tAmt(sau[k],TS[k].u)}<small class="wh">${esc(TS[k].ahead)}</small></em></li>`).join('')}</ul></section>`:'');
+  else{if(!tot&&!on.length)h+=`<div class="tempty"><span class="big">🛒</span>Add pizzas to fill your list<div class="tacts" style="justify-content:center"><button type="button" class="btn go" data-sub="pz">🍕 Pick pizzas</button></div></div>`;
+    else{const sk=on;
+      h+='<div class="shop">'+(sk.length?`<section class="shc"><h3>🫙 Make ahead</h3><ul class="shl ahead">${sk.map(k=>`<li data-sauce="${k}"><span>${TS[k].e} ${esc(TS[k].n)}${batch[k]!==1?` <small>×${batch[k]}</small>`:''}</span><em>${tAmt(sau[k]||TS[k].y*batch[k],TS[k].u)}<small class="wh">${esc(TS[k].ahead)}</small></em></li>`).join('')}</ul></section>`:'');
       for(const cat of TCATS){const ids=Object.keys(raw).filter(i=>TI[i].cat===cat).sort((a,b)=>TI[a].n.localeCompare(TI[b].n));if(!ids.length)continue;
         h+=`<section class="shc"><h3>${esc(cat)}</h3><ul class="shl">${ids.map(i=>{const t=TI[i],v=raw[i],got=!!T.got[i];
           const amt=t.pack?`${Math.ceil(v/t.pack-.05)} ${t.pn}${Math.ceil(v/t.pack-.05)>1?'s':''}<small>${t.pack} g each</small>`:tAmt(v,t.u);
           return`<li data-got="${i}" class="${got?'got':''}" role="checkbox" aria-checked="${got}"><i class="bx2">${got?'✓':''}</i><span>${esc(t.n)}</span><em>${amt}</em></li>`}).join('')}</ul></section>`}
       h+=`</div><div class="tacts"><button type="button" class="btn go" id="tShare">📋 Share list</button><button type="button" class="btn ghost" id="tClear">↺ Clear menu</button></div>`}}
   box.innerHTML=h}
-function tListText(){const{raw,sau}=tNeeds(),L=[`Pizzeria da Antoun · shopping`,TP.filter(p=>T.menu[p.id]).map(p=>`${T.menu[p.id]}× ${p.n}`).join(', '),''];
+function tListText(){const{raw,sau,on,batch}=tNeeds(),L=[`Pizzeria da Antoun · shopping`,TP.filter(p=>T.menu[p.id]).map(p=>`${T.menu[p.id]}× ${p.n}`).join(', '),''].filter((x,i)=>i!==1||x);
   for(const cat of TCATS){const ids=Object.keys(raw).filter(i=>TI[i].cat===cat&&!T.got[i]);if(!ids.length)continue;L.push(cat.toUpperCase());
     for(const i of ids.sort((a,b)=>TI[a].n.localeCompare(TI[b].n))){const t=TI[i],v=raw[i];L.push(`☐ ${t.n}: ${t.pack?`${Math.ceil(v/t.pack-.05)} × ${t.pack} g ${t.pn}`:tAmt(v,t.u)}`)}L.push('')}
-  const sk=Object.keys(sau);if(sk.length){L.push('MAKE AHEAD');for(const k of sk)L.push(`• ${TS[k].n}: ${tAmt(sau[k],TS[k].u)} (${TS[k].ahead})`)}
+  if(on.length){L.push('MAKE AHEAD');for(const k of on)L.push(`• ${TS[k].n}: ${tAmt(sau[k]||TS[k].y*batch[k],TS[k].u)} (${TS[k].ahead})`)}
   return L.join('\n').trim()}
 $('vTop').addEventListener('click',async e=>{const q=e.target.closest('[data-q]'),t=e.target;
   if(q){const id=q.dataset.q;T.menu[id]=Math.max(0,(T.menu[id]||0)+Number(q.dataset.d));if(!T.menu[id])delete T.menu[id];tSave();topRender();return}
   const sb=t.closest('[data-sub]');if(sb){T.sub=sb.dataset.sub;tSave();topRender();document.body.scrollTo(0,0);return}
   const sr=t.closest('[data-sauce]');if(sr){T.sub='sa';tSave();topRender();const el=$('sa-'+sr.dataset.sauce);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1300)}return}
   const tb=t.closest('[data-tip]');if(tb){const x=$('tip-'+tb.dataset.tip);x.hidden=!x.hidden;tb.classList.toggle('on',!x.hidden);tb.setAttribute('aria-expanded',String(!x.hidden));return}
+  const sp=t.closest('[data-spk]');if(sp&&!t.closest('.sref')){const k=sp.dataset.spk,{sau}=tNeeds(),nv=!tOn(k,sau);if(nv===!!sau[k])delete T.sp[k];else T.sp[k]=nv;tSave();const y=sp.getBoundingClientRect().top;topRender();const el=$('sa-'+k);if(el){const d=el.getBoundingClientRect().top-y;document.body.scrollBy(0,d)}return}
   const op=t.closest("[data-pzo]");if(op){const id=op.dataset.pzo;T.open[id]=!T.open[id];if(!T.open[id])delete T.open[id];tSave();topRender();return}
   const g=t.closest('[data-got]');if(g){const i=g.dataset.got;T.got[i]=!T.got[i];if(!T.got[i])delete T.got[i];tSave();topRender();return}
-  if(t.id==='tClear'){T.menu={};T.got={};tSave();topRender();return}
+  if(t.id==='tClear'){T.menu={};T.got={};T.sp={};tSave();topRender();return}
   if(t.id==='tShare'){const txt=tListText();try{if(navigator.share){await navigator.share({title:'Pizza shopping list',text:txt});return}await navigator.clipboard.writeText(txt);t.textContent='Copied ✓'}catch(err){if(err&&err.name==='AbortError')return;t.textContent='Copy blocked by the browser'}setTimeout(()=>{if(t.isConnected)t.textContent='📋 Share list'},2000)}});
 window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
