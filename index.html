@@ -328,6 +328,9 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 .spk.on{background:var(--basil);border-color:var(--basil);color:#fff;transform:scale(1.05)}
 .sah>div{padding-right:40px}
 .sa.have{opacity:.7}
+.sa{position:relative}
+.rec{position:absolute;top:-2px;left:10px;transform:rotate(-6deg);background:linear-gradient(135deg,#f5c542,#e0a12e);color:#1a1411;font:800 11px "Work Sans";letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:6px;box-shadow:0 4px 10px -4px #000a;z-index:2}
+.sa .sah{padding-top:22px}
 .sa.need{border-color:var(--basil);box-shadow:0 0 0 2px var(--basil),0 14px 30px -18px #2f7d4a66}
 .sah{display:flex;gap:12px;align-items:center;padding:14px;background:linear-gradient(120deg,var(--sc) 0%,transparent 75%)}
 .jar{width:46px;height:56px;flex:none}
@@ -1017,7 +1020,7 @@ function topRender(){const box=$('vTop');if(!box||box.hidden)return;
      ${p.tip?`<button type="button" class="tipb" data-tip="p${p.id}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-p${p.id}" hidden>${esc(p.tip)}</div>`:''}</div>`:''}</article>`}).join('')+'</div>'}
   else if(T.sub==='sa'){const ks=Object.keys(TS).sort((a,b)=>(on.includes(b)?2:sau[b]?1:0)-(on.includes(a)?2:sau[a]?1:0));
     h+='<div class="tgrid">'+ks.map(k=>{const s=TS[k],need=sau[k],m=batch[k]||1,o=on.includes(k);
-      return`<article class="sa${o?' need':need?' have':''}" id="sa-${k}" style="--sc:${s.c}55"><div class="sah" data-spk="${k}" role="switch" aria-checked="${o}"><span class="spk${o?' on':''}" aria-hidden="true">${o?'✓':'+'}</span>${tJar(s)}<div><h3>${esc(s.n)}</h3><div class="meta">${need?`<span class="pill${o?' need':' keep'}">${o?'Need':'In the fridge ·'} ${tAmt(need,s.u)}</span>`:''}<span class="pill${s.safe?' safe':' keep'}">${s.safe?'⚠️ ':''}${esc(s.keep)}</span><span class="pill keep">${esc(s.ahead)}</span></div></div></div>
+      return`<article class="sa${o?' need':need?' have':''}" id="sa-${k}" style="--sc:${s.c}55"><div class="sah" data-spk="${k}" role="switch" aria-checked="${o}"><span class="spk${o?' on':''}" aria-hidden="true">${o?'✓':'+'}</span>${need?`<span class="rec" title="Used by ${esc([...new Set(used[k])].join(', '))}">⭐ Recommended</span>`:''}${tJar(s)}<div><h3>${esc(s.n)}</h3><div class="meta">${need?`<span class="pill${o?' need':' keep'}">${o?'Need':'In the fridge ·'} ${tAmt(need,s.u)}</span>`:''}<span class="pill${s.safe?' safe':' keep'}">${s.safe?'⚠️ ':''}${esc(s.keep)}</span><span class="pill keep">${esc(s.ahead)}</span></div></div></div>
        <div class="sab"><div class="bx">${m!==1?`×${m} batch · `:''}Makes ~${tAmt(s.y*m,s.u)}${used[k]?` · ${esc([...new Set(used[k])].join(', '))}`:''}</div>
        <ul class="il">${s.ing.map(([i,a])=>`<li><i class="dot" style="background:${TI[i].c||'var(--line)'}"></i><span>${esc(TI[i].n)}</span><em>${tAmt(a*m,TI[i].u)}</em></li>`).join('')}</ul>
        <ol>${s.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
