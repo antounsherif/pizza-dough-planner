@@ -279,6 +279,84 @@ header.band::after{height:4px}
 /* iOS home-screen apps with a see-through status bar measure the screen without it, leaving a gap under fixed bottom bars: add it back */
 html{height:calc(100% + env(safe-area-inset-top));overflow:hidden}
 body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+/* ---- Toppings tab ---- */
+#vTop.band{padding-top:16px;max-width:1240px;margin:0 auto}
+.tmenu{background:var(--tick);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.tmenu::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--tom) 0 14px,transparent 14px 22px)}
+.tmh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px}
+.tmh .big{font-size:30px;color:var(--tom)}.tmh .big small{font:600 15px "Work Sans";color:var(--mute)}
+.tmh .sz{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.tmh .sz.over{color:#e33}
+.tbar{display:flex;gap:3px;height:12px;margin:10px 0 4px;border-radius:99px;overflow:hidden;background:var(--line)}
+.tbar i{display:block;height:100%;transition:flex .3s}
+.tsub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 14px;background:var(--line);padding:4px;border-radius:999px;width:min(100%,560px)}
+.tsub button{min-height:40px;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:600 15px "Work Sans";cursor:pointer;white-space:nowrap}
+.tsub button.on{background:var(--tom);color:#fff}
+.tsub button b{display:inline-grid;place-items:center;min-width:18px;height:18px;flex:none;border-radius:99px;background:#fff3;font-size:12px;padding:0 5px}
+.tsub button:not(.on) b{background:var(--tom);color:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.pz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 30px -20px #0006;transition:border-color .2s,box-shadow .2s}
+.pz.sel{border-color:var(--tom);box-shadow:0 0 0 2px var(--tom),0 14px 30px -18px #c8341f88}
+.pzt{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer}
+.pzt svg{width:84px;height:84px;display:block;filter:drop-shadow(0 6px 8px #0005);transition:transform .4s}
+.pz.open .pzt svg{transform:rotate(25deg)}
+.pzt h3{font-family:"Alfa Slab One",serif;font-weight:400;font-size:19px;margin:0;line-height:1.15}
+.pzt .tg{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:4px;background:var(--line);color:var(--mute)}
+.tg.classic{background:#2f7d4a22;color:var(--basil)}.tg.bianca{background:#f3ead8;color:#8a6a3a}.tg.modern{background:#c8341f22;color:var(--tom)}
+.pzt .ln{font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qty{display:flex;flex-direction:column;align-items:center;gap:2px}
+.qty button{width:40px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.qty button.p{background:var(--tom);border-color:var(--tom);color:#fff}
+.qty b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:20px;min-width:2ch;text-align:center;line-height:1.1}
+.pzd{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.ph{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--basil);margin:8px 0 4px;display:flex;align-items:center;gap:6px}
+.ph.af{color:var(--yeast)}
+.il{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.il li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+.il li .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0003}
+.il li span{flex:1}
+.il li em{font-style:normal;font-weight:700;white-space:nowrap}
+.il li em small{font-weight:500;color:var(--mute);font-size:12px;margin-left:3px}
+.sref{border:0;background:none;color:var(--tom);font:600 15px "Work Sans";padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.tipb{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;min-height:34px;padding:4px 12px;font:600 13px "Work Sans";color:var(--ink);cursor:pointer;margin-top:10px}
+.tipb.on{background:var(--yeast);border-color:var(--yeast);color:#1a1411}
+.tipx{margin-top:8px;background:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+/* sauces */
+.sa{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -20px #0006}
+.sa.need{border-color:var(--basil);box-shadow:0 0 0 2px var(--basil),0 14px 30px -18px #2f7d4a66}
+.sah{display:flex;gap:12px;align-items:center;padding:14px;background:linear-gradient(120deg,var(--sc) 0%,transparent 75%)}
+.jar{width:46px;height:56px;flex:none}
+.sah h3{font-family:"Alfa Slab One",serif;font-weight:400;font-size:19px;margin:0;line-height:1.15}
+.sah .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.pill.keep{color:var(--mute)}.pill.need{background:var(--basil);border-color:var(--basil);color:#fff}.pill.safe{background:var(--warn);border-color:transparent}
+.sab{padding:4px 14px 14px}
+.sab .bx{font-size:13px;color:var(--mute);font-weight:600;margin:6px 0 2px}
+.sab ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:6px}
+.sab ol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:15px;line-height:1.4}
+.sab ol li::before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tom);color:#fff;font:700 13px "Work Sans"}
+.sa.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 6px var(--yeast)}100%{box-shadow:0 0 0 0 transparent}}
+/* shopping */
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.shc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
+.shc h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:2px 0 6px;font-weight:700}
+.shl{list-style:none;margin:0;padding:0}
+.shl li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line);cursor:pointer;min-height:44px}
+.shl li:first-child{border-top:0}
+.shl li .bx2{width:22px;height:22px;border-radius:7px;border:2px solid var(--tom);flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+.shl li.got .bx2{background:var(--basil);border-color:var(--basil)}
+.shl li.got span,.shl li.got em{text-decoration:line-through;opacity:.5}
+.shl li span{flex:1}
+.shl li em{font-style:normal;font-weight:700;white-space:nowrap}
+.shl li em small{display:block;text-align:right;font-weight:500;color:var(--mute);font-size:12px}
+.ahead li{cursor:default}
+.ahead .wh{font-size:12px;font-weight:700;color:var(--yeast);white-space:nowrap}
+.tacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tempty{text-align:center;padding:40px 16px;color:var(--mute);font-weight:600}
+.tempty .big{display:block;font-size:44px;margin-bottom:8px}
+@media(max-width:900px){.views button{padding:6px 2px;font-size:11.5px}}
+@media(max-width:420px){.tsub button{padding:6px 2px;font-size:13px;letter-spacing:-.01em}.pzt{grid-template-columns:72px minmax(0,1fr) auto}.pzt svg{width:72px;height:72px}}
 </style>
 </head>
 <body>
@@ -294,7 +372,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
   <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
   <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
   <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizzeria da Antoun</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
-  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>💡</i>Tips &amp; Log</button></nav>
+  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="toppings"><i>🍅</i>Toppings</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>💡</i>Tips &amp; Log</button></nav>
 </header>
 
 <main class="kv view" id="vKitchen" hidden>
@@ -380,6 +458,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
   </section>
 </main>
 
+<main class="band view" id="vTop" hidden></main>
 
 <script>
 {
@@ -677,9 +756,9 @@ function paintTimers(){
     b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':''}
 }
 function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
-const VMAP={setup:'plan',make:'bake',tips:'journal',log:'journal'};
-function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake','journal'].includes(v))v='plan';const m=v==='bake';
-  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';document.body.classList.toggle('make',m);document.body.dataset.view=v;
+const VMAP={setup:'plan',make:'bake',tips:'journal',log:'journal',top:'toppings',sauces:'toppings',shop:'toppings'};
+function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','toppings','bake','journal'].includes(v))v='plan';const m=v==='bake';
+  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';$('vTop').hidden=v!=='toppings';if(v==='toppings')topRender();document.body.classList.toggle('make',m);document.body.dataset.view=v;
   if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
   for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}(document.body.scrollTo?document.body.scrollTo(0,0):document.body.scrollTop=0)}}
@@ -796,11 +875,180 @@ $('icsBtn').addEventListener('click',()=>{const b=$('icsBtn'),{text,count}=ics()
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   b.textContent='📅 Sent to Calendar';setTimeout(()=>b.textContent='📅 Add to Calendar',3000)});
 window.__ics=ics;
+/* ---------- Toppings tab: pizzas, sauces & oils, shopping list ----------
+   Amounts are per 12″ pizza and scale with pizza area (S.size). '@red' = the style's tomato sauce,
+   '@mozz' = fior di latte (low-moisture for New York). 's:xx' = a sauce/oil from TS. */
+const TI={
+ tom:{n:'Whole peeled tomatoes (San Marzano)',cat:'Tins & jars',c:'#c8341f',pack:400,pn:'tin'},
+ crushed:{n:'Crushed tomatoes',cat:'Tins & jars',c:'#b8311c',pack:400,pn:'tin'},
+ artic:{n:'Artichoke hearts',cat:'Tins & jars',c:'#9fb36b'},
+ olive:{n:'Black olives (Gaeta/Kalamata)',cat:'Tins & jars',c:'#2b2220'},
+ fdl:{n:'Fior di latte',cat:'Cheese',c:'#fbf6ea',cheese:1},
+ lmm:{n:'Low-moisture mozzarella',cat:'Cheese',c:'#f6e7c1',cheese:1},
+ burr:{n:'Burrata',cat:'Cheese',c:'#fffaf0',cheese:1},
+ parm:{n:'Parmigiano Reggiano',cat:'Cheese',c:'#f1dc9a'},
+ pec:{n:'Pecorino Romano',cat:'Cheese'},
+ gorg:{n:'Gorgonzola dolce',cat:'Cheese',c:'#c9d6a8'},
+ font:{n:'Fontina',cat:'Cheese',c:'#f3d58a',cheese:1},
+ ric:{n:'Ricotta',cat:'Cheese'},
+ salami:{n:'Spicy salami',cat:'Deli',c:'#a3261b'},
+ pep:{n:'Pepperoni',cat:'Deli',c:'#b3321f'},
+ ham:{n:'Cooked ham',cat:'Deli',c:'#e9a3a0'},
+ prosc:{n:'Prosciutto crudo',cat:'Deli',c:'#d97a76'},
+ sausage:{n:'Italian pork sausage',cat:'Deli',c:'#8a4b32'},
+ nduja:{n:"'Nduja",cat:'Deli',c:'#c0391f'},
+ basil:{n:'Fresh basil',cat:'Fresh',c:'#2f7d4a',leaf:1},
+ rocket:{n:'Rocket',cat:'Fresh',c:'#4f9a3c',leaf:1},
+ mush:{n:'Mushrooms',cat:'Fresh',c:'#b89a7a'},
+ friar:{n:'Broccolini or cime di rapa',cat:'Fresh',c:'#356b2b',leaf:1},
+ potato:{n:'Waxy potatoes',cat:'Fresh',c:'#e8d28c'},
+ cherry:{n:'Cherry tomatoes',cat:'Fresh',c:'#e0402a'},
+ rosem:{n:'Fresh rosemary',cat:'Fresh',u:'sprig',c:'#3d6b3a',leaf:1},
+ garlic:{n:'Garlic',cat:'Fresh',u:'clove',c:'#f4eedc'},
+ lemon:{n:'Lemon',cat:'Fresh',u:'lemon'},
+ evoo:{n:'Extra virgin olive oil',cat:'Pantry',u:'ml'},
+ salt:{n:'Fine sea salt',cat:'Pantry'},
+ oregano:{n:'Dried oregano',cat:'Pantry',u:'tsp',c:'#5f6b3a'},
+ chillif:{n:'Chilli flakes',cat:'Pantry',u:'tsp',c:'#b3261e'},
+ sugar:{n:'Sugar',cat:'Pantry',u:'tsp'},
+ honey:{n:'Honey',cat:'Pantry'},
+ vinegar:{n:'Apple cider vinegar',cat:'Pantry',u:'tsp'},
+ pine:{n:'Pine nuts',cat:'Pantry'}};
+const TS={
+ sm:{n:'San Marzano sauce',e:'🍅',c:'#c8341f',y:380,u:'g',keep:'Fridge · 3 days',ahead:'On the day',ing:[['tom',400],['salt',6],['basil',1]],
+  st:['Tip the tomatoes into a sieve. Keep the thick pulp, drop the watery juice.','Crush by hand or pass through a food mill. No blender.','Stir in the salt and a torn basil leaf.','Cover and rest 30 min at room temp.'],
+  tip:'AVPN sauce is never cooked: it cooks once, on the pizza. A blender whips in air and cracks the seeds, turning it orange and bitter.'},
+ ny:{n:'New York pizza sauce',e:'🥫',c:'#b8311c',y:400,u:'g',keep:'Fridge · 5 days',ahead:'Day before',ing:[['crushed',400],['evoo',15],['garlic',2],['oregano',1],['sugar',1],['salt',4]],
+  st:['Warm the oil on low, add grated garlic for 1 min without colour.','Add tomatoes, oregano, sugar and salt.','Simmer 20 min, stirring, until thick.','Cool completely before topping.'],
+  tip:'Tastes better the next day once the oregano has bloomed.'},
+ go:{n:'Garlic oil',e:'🧄',c:'#e8c766',y:110,u:'ml',keep:'Fridge only · 4 days',safe:1,ahead:'On the day',ing:[['evoo',120],['garlic',4]],
+  st:['Slice the garlic thin.','Oil and garlic into a cold pan.','Low heat 8–10 min until pale gold.','Cool, strain into a clean jar.'],
+  tip:'Garlic in oil at room temperature can grow botulism. Fridge it and throw it out after 4 days.'},
+ co:{n:'Chilli oil',e:'🌶️',c:'#d2401f',y:120,u:'ml',keep:'Fridge · 2 weeks',ahead:'Day before',ing:[['evoo',120],['chillif',3],['salt',1]],
+  st:['Chilli flakes and salt into a heatproof jar.','Heat the oil until a flake sizzles (~120°C).','Pour over the flakes.','Cool 1 hour, then lid.'],
+  tip:'Dried chilli only. Fresh chilli or garlic in it means fridge and 4 days, like garlic oil.'},
+ hh:{n:'Hot honey',e:'🍯',c:'#e0a12e',y:125,u:'g',keep:'Pantry · 1 month',ahead:'Any time',ing:[['honey',120],['chillif',1],['vinegar',1]],
+  st:['Honey and chilli into a small pan.','Warm on low for 5 min. Don\'t boil.','Off the heat, stir in the vinegar.','Steep 30 min. Strain if you like it smooth.']},
+ bo:{n:'Basil oil',e:'🌿',c:'#3f9a4f',y:100,u:'ml',keep:'Fridge · 5 days',ahead:'On the day',ing:[['basil',30],['evoo',120]],
+  st:['Blanch the basil 10 s, then straight into ice water.','Squeeze it bone dry.','Blend with the oil for 1 min.','Strain through a cloth without pressing.'],
+  tip:'Blanching keeps it bright green instead of going dark.'},
+ pe:{n:'Pesto genovese',e:'🌱',c:'#5a9a3c',y:190,u:'g',keep:'Fridge · 5 days',ahead:'On the day',ing:[['basil',50],['parm',30],['pec',10],['pine',20],['garlic',1],['evoo',80],['salt',1]],
+  st:['Lightly toast the pine nuts, let them cool.','Pound or pulse garlic, salt and pine nuts.','Add basil, pulse briefly.','Stir in the cheeses, then the oil.'],
+  tip:'Cover the top with a thin layer of oil so it stays green.'},
+ wb:{n:'White base (crema bianca)',e:'🥛',c:'#efe3c8',y:150,u:'g',keep:'Fridge · 3 days',ahead:'On the day',ing:[['ric',125],['parm',20],['garlic',1],['lemon',.5],['salt',1]],
+  st:['Grate the garlic and zest the lemon.','Beat everything together until smooth.','Season with black pepper.']}};
+const TP=[
+ {id:'marg',n:'Margherita',tg:'classic',col:'#c8341f',b:[['@red',80],['@mozz',85],['basil',3],['parm',5],['evoo',5]],a:[],
+  tip:'Tear the fior di latte and drain it in a sieve for an hour so the pizza isn\'t soupy.'},
+ {id:'mari',n:'Marinara',tg:'classic',col:'#9e2a17',b:[['@red',100],['garlic',1],['oregano',.5],['evoo',8]],a:[],tip:'No cheese, so use your best tomatoes.'},
+ {id:'diav',n:'Diavola',tg:'classic',col:'#a3261b',b:[['@red',80],['@mozz',80],['salami',40]],a:[['s:co',6],['basil',2]]},
+ {id:'capr',n:'Capricciosa',tg:'classic',col:'#9fb36b',b:[['@red',80],['@mozz',80],['ham',35],['mush',35],['artic',35],['olive',12]],a:[]},
+ {id:'fung',n:'Funghi',tg:'classic',col:'#b89a7a',b:[['@red',80],['@mozz',85],['mush',60]],a:[['s:go',6]],tip:'Slice the mushrooms thin so they roast in 90 seconds.'},
+ {id:'pros',n:'Prosciutto e rucola',tg:'classic',col:'#d97a76',b:[['@red',80],['@mozz',85]],a:[['prosc',40],['rocket',12],['parm',8],['evoo',5]],
+  tip:'Prosciutto and rocket go on after the bake. In the oven they turn hard and salty.'},
+ {id:'qfor',n:'Quattro formaggi',tg:'bianca',col:'#f3d58a',b:[['s:go',8],['@mozz',60],['gorg',30],['font',30],['parm',12]],a:[]},
+ {id:'sals',n:'Salsiccia e friarielli',tg:'bianca',col:'#356b2b',b:[['s:go',6],['@mozz',80],['sausage',60],['friar',60],['chillif',.25]],a:[],
+  tip:'Blanch the greens, then fry them with garlic before topping. Pinch the sausage into small pieces.'},
+ {id:'patr',n:'Patate e rosmarino',tg:'bianca',col:'#e8d28c',b:[['s:wb',50],['potato',80],['rosem',1],['parm',8],['evoo',5]],a:[],
+  tip:'Slice the potatoes paper-thin on a mandoline and pat dry, or they stay raw.'},
+ {id:'nduj',n:"'Nduja & hot honey",tg:'modern',col:'#e0a12e',b:[['@red',80],['@mozz',80],['nduja',30]],a:[['s:hh',10],['basil',2]]},
+ {id:'pepp',n:'Pepperoni',tg:'modern',col:'#b3321f',b:[['@red',90],['@mozz',100],['pep',45]],a:[['oregano',.25],['parm',5]],
+  tip:'Small, thick-cut pepperoni curls into crispy cups.'},
+ {id:'pest',n:'Pesto & burrata',tg:'modern',col:'#5a9a3c',b:[['s:pe',40],['@mozz',40],['cherry',50]],a:[['s:bo',5],['burr',60],['basil',2]],
+  tip:'Tear the burrata on straight from the fridge, after the bake.'}];
+const TCATS=['Cheese','Deli','Fresh','Tins & jars','Pantry'];
+const TGN={classic:'Classic',bianca:'Bianca',modern:'Modern'};
+let T={menu:{},got:{},sub:'pz',open:{}};
+try{T={...T,...JSON.parse(localStorage.getItem('pdTop')||'{}')}}catch(e){}
+const tSave=()=>{try{localStorage.setItem('pdTop',JSON.stringify(T))}catch(e){}};
+const tRes=r=>r==='@red'?(S.style==='ny'?'s:ny':'s:sm'):r==='@mozz'?(S.style==='ny'?'lmm':'fdl'):r;
+const tF=()=>(Number(S.size)||12)**2/144;
+const FR={0.25:'¼',0.5:'½',0.75:'¾'};
+function tAmt(v,u){u=u||'g';
+  if(u==='tsp'){const q=Math.max(.25,Math.ceil(v*4-.01)/4),w=Math.floor(q),fr=FR[+(q-w).toFixed(2)]||'';return`${w||''}${fr}${w||fr?'':'0'} tsp`}
+  if(u==='clove'||u==='sprig'||u==='lemon'){const n=v<1&&u==='lemon'?.5:Math.ceil(v-.01);return`${n===.5?'½':n} ${u}${n>1?'s':''}`}
+  const n=v<10?Math.max(1,Math.round(v)):v<100?Math.round(v):Math.round(v/5)*5;return`${n} ${u}`}
+const tDisp=(id,v)=>{if(id.startsWith('s:')){const s=TS[id.slice(2)];return tAmt(v,s.u)}return tAmt(v,TI[id].u)};
+function tNeeds(){const f=tF(),raw={},sau={},used={};
+  for(const p of TP){const c=T.menu[p.id]||0;if(!c)continue;
+    for(const[r0,a]of[...p.b,...p.a]){const r=tRes(r0),v=a*f*c;
+      if(r.startsWith('s:')){const k=r.slice(2);sau[k]=(sau[k]||0)+v;(used[k]=used[k]||[]).push(p.n)}else raw[r]=(raw[r]||0)+v}}
+  const batch={};
+  for(const[k,need]of Object.entries(sau)){const s=TS[k],m=Math.max(.5,Math.ceil(need*1.1/s.y*2)/2);batch[k]=m;
+    for(const[i,a]of s.ing)raw[i]=(raw[i]||0)+a*m}
+  return{raw,sau,batch,used}}
+/* little top-down pizza drawn from its toppings */
+function tRng(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function tSvg(p){const R=tRng(p.id),id='g'+p.id,pt=(rmax)=>{const a=R()*6.283,r=Math.sqrt(R())*rmax;return[50+Math.cos(a)*r,50+Math.sin(a)*r]};
+  const first=tRes(p.b[0][0]),base={'s:sm':'#c8341f','s:ny':'#b8311c','s:wb':'#f3ead8','s:pe':'#5a9a3c','s:go':'#f2d9a0'}[first]||'#f2dcb0';
+  let o=`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx="45%" cy="40%"><stop offset="70%" stop-color="#f3d39c"/><stop offset="100%" stop-color="#c98f4e"/></radialGradient></defs>
+  <circle cx="50" cy="50" r="48" fill="url(#${id})"/>`;
+  for(let i=0;i<14;i++){const a=R()*6.283,r=42+R()*5;o+=`<ellipse cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" rx="${(1+R()*2).toFixed(1)}" ry="${(1+R()*1.4).toFixed(1)}" fill="#3a2418" opacity=".75"/>`}
+  o+=`<circle cx="50" cy="50" r="40" fill="${base}"/>`;
+  if(first==='s:sm'||first==='s:ny')for(let i=0;i<8;i++){const[x,y]=pt(34);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3+R()*4).toFixed(1)}" fill="#a52a16" opacity=".45"/>`}
+  const draw=(list,after)=>{for(const[r0]of list){const r=tRes(r0);if(r.startsWith('s:')){if(after){const s=TS[r.slice(2)];for(let i=0;i<5;i++){const[x,y]=pt(30);o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q4 -2 8 1" stroke="${s.c}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>`}}continue}
+    const t=TI[r];if(!t||!t.c)continue;
+    if(t.cheese){for(let i=0;i<(r==='burr'?2:7);i++){const[x,y]=pt(r==='burr'?14:30),rr=r==='burr'?11:4+R()*3.5;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${t.c}" stroke="#0001"/>`}}
+    else if(t.leaf){for(let i=0;i<(r==='rocket'||r==='friar'?9:4);i++){const[x,y]=pt(32);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="2.4" transform="rotate(${(R()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${t.c}"/>`}}
+    else{const big=['salami','pep','ham','prosc','potato','mush','artic'].includes(r),n=r==='oregano'||r==='chillif'?14:big?6:7;
+      for(let i=0;i<n;i++){const[x,y]=pt(32),rr=r==='oregano'||r==='chillif'?.8:big?4+R()*1.5:2.2+R()*1.6;o+=r==='prosc'?`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q5 -5 10 0q-5 4 -10 0z" fill="${t.c}" stroke="#fff6" stroke-width=".8"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${t.c}"${big?' stroke="#0002"':''}/>`}}}};
+  draw(p.b,0);draw(p.a,1);return o+'</svg>'}
+const tJar=s=>`<svg class="jar" viewBox="0 0 46 56" aria-hidden="true"><rect x="12" y="2" width="22" height="8" rx="2" fill="#6d625a"/><path d="M8 14q0-4 4-4h22q4 0 4 4v34q0 6-6 6H14q-6 0-6-6z" fill="#ffffff30" stroke="#ffffff70" stroke-width="1.5"/><path d="M10 24h26v24q0 4-4 4H14q-4 0-4-4z" fill="${s.c}"/><text x="23" y="44" text-anchor="middle" font-size="14">${s.e}</text></svg>`;
+function tItems(list){return list.map(([r0,a])=>{const r=tRes(r0),v=a*tF();
+  if(r.startsWith('s:')){const k=r.slice(2),s=TS[k];return`<li><i class="dot" style="background:${s.c}"></i><span><button type="button" class="sref" data-sauce="${k}">${esc(s.n)}</button></span><em>${tDisp(r,v)}</em></li>`}
+  const t=TI[r];return`<li><i class="dot" style="background:${t.c||'var(--line)'}"></i><span>${esc(t.n)}</span><em>${tDisp(r,v)}</em></li>`}).join('')}
+function topRender(){const box=$('vTop');if(!box||box.hidden)return;
+  const{raw,sau,batch,used}=tNeeds(),tot=TP.reduce((s,p)=>s+(T.menu[p.id]||0),0),want=S.count,st=STY[S.style]||STY.neo;
+  const diff=tot-want,nSau=Object.keys(sau).length,nShop=Object.keys(raw).length;
+  let h=`<div class="tmenu"><div class="tmh"><span class="big">${tot}<small> / ${want} pizzas</small></span><span class="sz${diff>0?' over':''}">${diff>0?`${diff} more than your dough`:`${S.size}″ · ${esc(st.n)}`}</span></div>
+   <div class="tbar">${TP.filter(p=>T.menu[p.id]).map(p=>`<i style="flex:${T.menu[p.id]};background:${p.col}" title="${esc(p.n)}"></i>`).join('')}${diff<0?`<i style="flex:${-diff};background:transparent"></i>`:''}</div></div>
+   <div class="tsub" role="tablist">${[['pz','🍕 Pizzas',tot],['sa','🫙 Sauces',nSau],['sh','🛒 Shopping',nShop]].map(([k,n,c])=>`<button type="button" role="tab" data-sub="${k}" class="${T.sub===k?'on':''}" aria-selected="${T.sub===k}">${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
+  if(T.sub==='pz'){h+='<div class="tgrid">'+TP.map(p=>{const c=T.menu[p.id]||0,op=!!T.open[p.id],names=[...p.b,...p.a].map(([r0])=>{const r=tRes(r0);return r.startsWith('s:')?TS[r.slice(2)].n:TI[r].n}).filter(n=>!/olive oil|sea salt/i.test(n));
+    return`<article class="pz${c?' sel':''}${op?' open':''}" id="pz-${p.id}"><div class="pzt" data-pzo="${p.id}">${tSvg(p)}<div><span class="tg ${p.tg}">${TGN[p.tg]}</span><h3>${esc(p.n)}</h3><div class="ln">${esc(names.join(' · '))}</div></div>
+     <div class="qty"><button type="button" class="p" data-q="${p.id}" data-d="1" aria-label="One more ${esc(p.n)}">+</button><b>${c}</b><button type="button" data-q="${p.id}" data-d="-1" aria-label="One less ${esc(p.n)}"${c?'':' disabled style="opacity:.35"'}>−</button></div></div>
+     ${op?`<div class="pzd"><div class="ph">🔥 Before the bake</div><ul class="il">${tItems(p.b)}</ul>${p.a.length?`<div class="ph af">✨ After the bake</div><ul class="il">${tItems(p.a)}</ul>`:''}
+     ${p.tip?`<button type="button" class="tipb" data-tip="p${p.id}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-p${p.id}" hidden>${esc(p.tip)}</div>`:''}</div>`:''}</article>`}).join('')+'</div>'}
+  else if(T.sub==='sa'){const ks=Object.keys(TS).sort((a,b)=>(sau[b]?1:0)-(sau[a]?1:0));
+    h+='<div class="tgrid">'+ks.map(k=>{const s=TS[k],need=sau[k],m=batch[k]||1;
+      return`<article class="sa${need?' need':''}" id="sa-${k}" style="--sc:${s.c}55"><div class="sah">${tJar(s)}<div><h3>${esc(s.n)}</h3><div class="meta">${need?`<span class="pill need">Need ${tAmt(need,s.u)}</span>`:''}<span class="pill${s.safe?' safe':' keep'}">${s.safe?'⚠️ ':''}${esc(s.keep)}</span><span class="pill keep">${esc(s.ahead)}</span></div></div></div>
+       <div class="sab"><div class="bx">${m!==1?`×${m} batch · `:''}Makes ~${tAmt(s.y*m,s.u)}${used[k]?` · ${esc([...new Set(used[k])].join(', '))}`:''}</div>
+       <ul class="il">${s.ing.map(([i,a])=>`<li><i class="dot" style="background:${TI[i].c||'var(--line)'}"></i><span>${esc(TI[i].n)}</span><em>${tAmt(a*m,TI[i].u)}</em></li>`).join('')}</ul>
+       <ol>${s.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+       ${s.tip?`<button type="button" class="tipb" data-tip="s${k}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-s${k}" hidden>${esc(s.tip)}</div>`:''}</div></article>`}).join('')+'</div>'}
+  else{if(!tot)h+=`<div class="tempty"><span class="big">🛒</span>Add pizzas to fill your list<div class="tacts" style="justify-content:center"><button type="button" class="btn go" data-sub="pz">🍕 Pick pizzas</button></div></div>`;
+    else{const sk=Object.keys(sau);
+      h+='<div class="shop">'+(sk.length?`<section class="shc"><h3>🫙 Make ahead</h3><ul class="shl ahead">${sk.map(k=>`<li data-sauce="${k}"><span>${TS[k].e} ${esc(TS[k].n)}${batch[k]!==1?` <small>×${batch[k]}</small>`:''}</span><em>${tAmt(sau[k],TS[k].u)}<small class="wh">${esc(TS[k].ahead)}</small></em></li>`).join('')}</ul></section>`:'');
+      for(const cat of TCATS){const ids=Object.keys(raw).filter(i=>TI[i].cat===cat).sort((a,b)=>TI[a].n.localeCompare(TI[b].n));if(!ids.length)continue;
+        h+=`<section class="shc"><h3>${esc(cat)}</h3><ul class="shl">${ids.map(i=>{const t=TI[i],v=raw[i],got=!!T.got[i];
+          const amt=t.pack?`${Math.ceil(v/t.pack-.05)} ${t.pn}${Math.ceil(v/t.pack-.05)>1?'s':''}<small>${t.pack} g each</small>`:tAmt(v,t.u);
+          return`<li data-got="${i}" class="${got?'got':''}" role="checkbox" aria-checked="${got}"><i class="bx2">${got?'✓':''}</i><span>${esc(t.n)}</span><em>${amt}</em></li>`}).join('')}</ul></section>`}
+      h+=`</div><div class="tacts"><button type="button" class="btn go" id="tShare">📋 Share list</button><button type="button" class="btn ghost" id="tClear">↺ Clear menu</button></div>`}}
+  box.innerHTML=h}
+function tListText(){const{raw,sau}=tNeeds(),L=[`Pizzeria da Antoun · shopping`,TP.filter(p=>T.menu[p.id]).map(p=>`${T.menu[p.id]}× ${p.n}`).join(', '),''];
+  for(const cat of TCATS){const ids=Object.keys(raw).filter(i=>TI[i].cat===cat&&!T.got[i]);if(!ids.length)continue;L.push(cat.toUpperCase());
+    for(const i of ids.sort((a,b)=>TI[a].n.localeCompare(TI[b].n))){const t=TI[i],v=raw[i];L.push(`☐ ${t.n}: ${t.pack?`${Math.ceil(v/t.pack-.05)} × ${t.pack} g ${t.pn}`:tAmt(v,t.u)}`)}L.push('')}
+  const sk=Object.keys(sau);if(sk.length){L.push('MAKE AHEAD');for(const k of sk)L.push(`• ${TS[k].n}: ${tAmt(sau[k],TS[k].u)} (${TS[k].ahead})`)}
+  return L.join('\n').trim()}
+$('vTop').addEventListener('click',async e=>{const q=e.target.closest('[data-q]'),t=e.target;
+  if(q){const id=q.dataset.q;T.menu[id]=Math.max(0,(T.menu[id]||0)+Number(q.dataset.d));if(!T.menu[id])delete T.menu[id];tSave();topRender();return}
+  const sb=t.closest('[data-sub]');if(sb){T.sub=sb.dataset.sub;tSave();topRender();document.body.scrollTo(0,0);return}
+  const sr=t.closest('[data-sauce]');if(sr){T.sub='sa';tSave();topRender();const el=$('sa-'+sr.dataset.sauce);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1300)}return}
+  const tb=t.closest('[data-tip]');if(tb){const x=$('tip-'+tb.dataset.tip);x.hidden=!x.hidden;tb.classList.toggle('on',!x.hidden);tb.setAttribute('aria-expanded',String(!x.hidden));return}
+  const op=t.closest("[data-pzo]");if(op){const id=op.dataset.pzo;T.open[id]=!T.open[id];if(!T.open[id])delete T.open[id];tSave();topRender();return}
+  const g=t.closest('[data-got]');if(g){const i=g.dataset.got;T.got[i]=!T.got[i];if(!T.got[i])delete T.got[i];tSave();topRender();return}
+  if(t.id==='tClear'){T.menu={};T.got={};tSave();topRender();return}
+  if(t.id==='tShare'){const txt=tListText();try{if(navigator.share){await navigator.share({title:'Pizza shopping list',text:txt});return}await navigator.clipboard.writeText(txt);t.textContent='Copied ✓'}catch(err){if(err&&err.name==='AbortError')return;t.textContent='Copy blocked by the browser'}setTimeout(()=>{if(t.isConnected)t.textContent='📋 Share list'},2000)}});
+window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.13';
+const APP_VERSION='2.14';
 const RELEASES=[
+ {v:'2.14',date:'3 Dec 2026',title:'Toppings & sauces',notes:[
+  ['🍅','New Toppings tab: 12 pizzas, from Margherita to \'nduja & hot honey'],
+  ['🫙','Sauces & oils: San Marzano, garlic, chilli, hot honey, pesto and more'],
+  ['⚖️','Amounts scale to your pizza size and how many you make'],
+  ['🛒','Shopping list from your menu, ready to share']]},
  {v:'2.13',date:'30 Nov 2026',title:'Never miss the start',notes:[
   ['📅','Add to Calendar now includes when to start the dough'],
   ['🍕','The calendar button shows for every batch']]},
