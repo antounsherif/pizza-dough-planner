@@ -328,7 +328,8 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 .spk.on{background:var(--basil);border-color:var(--basil);color:#fff;transform:scale(1.05)}
 .sah>div{padding-right:40px}
 .sa.have{opacity:.7}
-.sa{position:relative}
+.sa,.pz{position:relative}
+.pz:has(.rec){padding-top:22px}
 .rec{position:absolute;top:-2px;left:10px;transform:rotate(-6deg);background:linear-gradient(135deg,#f5c542,#e0a12e);color:#1a1411;font:800 11px "Work Sans";letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:6px;box-shadow:0 4px 10px -4px #000a;z-index:2}
 .sa .sah{padding-top:22px}
 .sa.need{border-color:var(--basil);box-shadow:0 0 0 2px var(--basil),0 14px 30px -18px #2f7d4a66}
@@ -946,23 +947,23 @@ const TS={
  wb:{n:'White base (crema bianca)',e:'🥛',c:'#efe3c8',y:150,u:'g',keep:'Fridge · 3 days',ahead:'On the day',ing:[['ric',125],['parm',20],['garlic',1],['lemon',.5],['salt',1]],
   st:['Grate the garlic and zest the lemon.','Beat everything together until smooth.','Season with black pepper.']}};
 const TP=[
- {id:'marg',n:'Margherita',tg:'classic',col:'#c8341f',b:[['@red',80],['@mozz',85],['basil',3],['parm',5],['evoo',5]],a:[],
+ {id:'marg',fit:'neo neo2 ny',n:'Margherita',tg:'classic',col:'#c8341f',b:[['@red',80],['@mozz',85],['basil',3],['parm',5],['evoo',5]],a:[],
   tip:'Tear the fior di latte and drain it in a sieve for an hour so the pizza isn\'t soupy.'},
- {id:'mari',n:'Marinara',tg:'classic',col:'#9e2a17',b:[['@red',100],['garlic',1],['oregano',.5],['evoo',8]],a:[],tip:'No cheese, so use your best tomatoes.'},
- {id:'diav',n:'Diavola',tg:'classic',col:'#a3261b',b:[['@red',80],['@mozz',80],['salami',40]],a:[['s:co',6],['basil',2]]},
- {id:'capr',n:'Capricciosa',tg:'classic',col:'#9fb36b',b:[['@red',80],['@mozz',80],['ham',35],['mush',35],['artic',35],['olive',12]],a:[]},
- {id:'fung',n:'Funghi',tg:'classic',col:'#b89a7a',b:[['@red',80],['@mozz',85],['mush',60]],a:[['s:go',6]],tip:'Slice the mushrooms thin so they roast in 90 seconds.'},
- {id:'pros',n:'Prosciutto e rucola',tg:'classic',col:'#d97a76',b:[['@red',80],['@mozz',85]],a:[['prosc',40],['rocket',12],['parm',8],['evoo',5]],
+ {id:'mari',fit:'neo',n:'Marinara',tg:'classic',col:'#9e2a17',b:[['@red',100],['garlic',1],['oregano',.5],['evoo',8]],a:[],tip:'No cheese, so use your best tomatoes.'},
+ {id:'diav',fit:'neo neo2',n:'Diavola',tg:'classic',col:'#a3261b',b:[['@red',80],['@mozz',80],['salami',40]],a:[['s:co',6],['basil',2]]},
+ {id:'capr',fit:'neo',n:'Capricciosa',tg:'classic',col:'#9fb36b',b:[['@red',80],['@mozz',80],['ham',35],['mush',35],['artic',35],['olive',12]],a:[]},
+ {id:'fung',fit:'ny',n:'Funghi',tg:'classic',col:'#b89a7a',b:[['@red',80],['@mozz',85],['mush',60]],a:[['s:go',6]],tip:'Slice the mushrooms thin so they roast in 90 seconds.'},
+ {id:'pros',fit:'neo2',n:'Prosciutto e rucola',tg:'classic',col:'#d97a76',b:[['@red',80],['@mozz',85]],a:[['prosc',40],['rocket',12],['parm',8],['evoo',5]],
   tip:'Prosciutto and rocket go on after the bake. In the oven they turn hard and salty.'},
- {id:'qfor',n:'Quattro formaggi',tg:'bianca',col:'#f3d58a',b:[['s:go',8],['@mozz',60],['gorg',30],['font',30],['parm',12]],a:[]},
- {id:'sals',n:'Salsiccia e friarielli',tg:'bianca',col:'#356b2b',b:[['s:go',6],['@mozz',80],['sausage',60],['friar',60],['chillif',.25]],a:[],
+ {id:'qfor',fit:'neo2',n:'Quattro formaggi',tg:'bianca',col:'#f3d58a',b:[['s:go',8],['@mozz',60],['gorg',30],['font',30],['parm',12]],a:[]},
+ {id:'sals',fit:'neo2 ny',n:'Salsiccia e friarielli',tg:'bianca',col:'#356b2b',b:[['s:go',6],['@mozz',80],['sausage',60],['friar',60],['chillif',.25]],a:[],
   tip:'Blanch the greens, then fry them with garlic before topping. Pinch the sausage into small pieces.'},
- {id:'patr',n:'Patate e rosmarino',tg:'bianca',col:'#e8d28c',b:[['s:wb',50],['potato',80],['rosem',1],['parm',8],['evoo',5]],a:[],
+ {id:'patr',fit:'neo2',n:'Patate e rosmarino',tg:'bianca',col:'#e8d28c',b:[['s:wb',50],['potato',80],['rosem',1],['parm',8],['evoo',5]],a:[],
   tip:'Slice the potatoes paper-thin on a mandoline and pat dry, or they stay raw.'},
- {id:'nduj',n:"'Nduja & hot honey",tg:'modern',col:'#e0a12e',b:[['@red',80],['@mozz',80],['nduja',30]],a:[['s:hh',10],['basil',2]]},
- {id:'pepp',n:'Pepperoni',tg:'modern',col:'#b3321f',b:[['@red',90],['@mozz',100],['pep',45]],a:[['oregano',.25],['parm',5]],
+ {id:'nduj',fit:'neo2',n:"'Nduja & hot honey",tg:'modern',col:'#e0a12e',b:[['@red',80],['@mozz',80],['nduja',30]],a:[['s:hh',10],['basil',2]]},
+ {id:'pepp',fit:'ny',n:'Pepperoni',tg:'modern',col:'#b3321f',b:[['@red',90],['@mozz',100],['pep',45]],a:[['oregano',.25],['parm',5]],
   tip:'Small, thick-cut pepperoni curls into crispy cups.'},
- {id:'pest',n:'Pesto & burrata',tg:'modern',col:'#5a9a3c',b:[['s:pe',40],['@mozz',40],['cherry',50]],a:[['s:bo',5],['burr',60],['basil',2]],
+ {id:'pest',fit:'neo2',n:'Pesto & burrata',tg:'modern',col:'#5a9a3c',b:[['s:pe',40],['@mozz',40],['cherry',50]],a:[['s:bo',5],['burr',60],['basil',2]],
   tip:'Tear the burrata on straight from the fridge, after the bake.'}];
 const TCATS=['Cheese','Deli','Fresh','Tins & jars','Pantry'];
 const TGN={classic:'Classic',bianca:'Bianca',modern:'Modern'};
@@ -1013,8 +1014,8 @@ function topRender(){const box=$('vTop');if(!box||box.hidden)return;
   let h=`<div class="tmenu"><div class="tmh"><span class="big">${tot}<small> / ${want} pizzas</small></span><span class="sz${diff>0?' over':''}">${diff>0?`${diff} more than your dough`:`${S.size}″ · ${esc(st.n)}`}</span></div>
    <div class="tbar">${TP.filter(p=>T.menu[p.id]).map(p=>`<i style="flex:${T.menu[p.id]};background:${p.col}" title="${esc(p.n)}"></i>`).join('')}${diff<0?`<i style="flex:${-diff};background:transparent"></i>`:''}</div></div>
    <div class="tsub" role="tablist">${[['pz','🍕 Pizzas',tot],['sa','🫙 Sauces',nSau],['sh','🛒 Shopping',nShop]].map(([k,n,c])=>`<button type="button" role="tab" data-sub="${k}" class="${T.sub===k?'on':''}" aria-selected="${T.sub===k}">${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
-  if(T.sub==='pz'){h+='<div class="tgrid">'+TP.map(p=>{const c=T.menu[p.id]||0,op=!!T.open[p.id],names=[...p.b,...p.a].map(([r0])=>{const r=tRes(r0);return r.startsWith('s:')?TS[r.slice(2)].n:TI[r].n}).filter(n=>!/olive oil|sea salt/i.test(n));
-    return`<article class="pz${c?' sel':''}${op?' open':''}" id="pz-${p.id}"><div class="pzt" data-pzo="${p.id}">${tSvg(p)}<div><span class="tg ${p.tg}">${TGN[p.tg]}</span><h3>${esc(p.n)}</h3><div class="ln">${esc(names.join(' · '))}</div></div>
+  if(T.sub==='pz'){const fits=p=>p.fit.split(' ').includes(S.style);h+='<div class="tgrid">'+[...TP].sort((a,b)=>fits(b)-fits(a)).map(p=>{const c=T.menu[p.id]||0,op=!!T.open[p.id],names=[...p.b,...p.a].map(([r0])=>{const r=tRes(r0);return r.startsWith('s:')?TS[r.slice(2)].n:TI[r].n}).filter(n=>!/olive oil|sea salt/i.test(n));
+    return`<article class="pz${c?' sel':''}${op?' open':''}" id="pz-${p.id}">${fits(p)?`<span class="rec">⭐ Recommended</span>`:''}<div class="pzt" data-pzo="${p.id}">${tSvg(p)}<div><span class="tg ${p.tg}">${TGN[p.tg]}</span><h3>${esc(p.n)}</h3><div class="ln">${esc(names.join(' · '))}</div></div>
      <div class="qty"><button type="button" class="p" data-q="${p.id}" data-d="1" aria-label="One more ${esc(p.n)}">+</button><b>${c}</b><button type="button" data-q="${p.id}" data-d="-1" aria-label="One less ${esc(p.n)}"${c?'':' disabled style="opacity:.35"'}>−</button></div></div>
      ${op?`<div class="pzd"><div class="ph">🔥 Before the bake</div><ul class="il">${tItems(p.b)}</ul>${p.a.length?`<div class="ph af">✨ After the bake</div><ul class="il">${tItems(p.a)}</ul>`:''}
      ${p.tip?`<button type="button" class="tipb" data-tip="p${p.id}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-p${p.id}" hidden>${esc(p.tip)}</div>`:''}</div>`:''}</article>`}).join('')+'</div>'}
@@ -1053,8 +1054,12 @@ window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.14';
+const APP_VERSION='2.15';
 const RELEASES=[
+ {v:'2.15',date:'3 Dec 2026',title:'Picked for you',notes:[
+  ['⭐','Recommended stickers on pizzas that suit your dough style'],
+  ['🫙','Sauces your pizzas need get a sticker too'],
+  ['✅','Tap any sauce to make it or skip it']]},
  {v:'2.14',date:'3 Dec 2026',title:'Toppings & sauces',notes:[
   ['🍅','New Toppings tab: 12 pizzas, from Margherita to \'nduja & hot honey'],
   ['🫙','Sauces & oils: San Marzano, garlic, chilli, hot honey, pesto and more'],
