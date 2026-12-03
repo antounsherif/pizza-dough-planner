@@ -301,6 +301,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 .pzt svg{width:84px;height:84px;display:block;filter:drop-shadow(0 6px 8px #0005);transition:transform .4s}
 .pz.open .pzt svg{transform:rotate(25deg)}
 .pzt h3{font-family:"Alfa Slab One",serif;font-weight:400;font-size:19px;margin:0;line-height:1.15}
+.pzt .by{font-size:13px;font-style:italic;color:var(--yeast);font-weight:600;margin-top:1px}
 .pzt .tg{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:4px;background:var(--line);color:var(--mute)}
 .tg.classic{background:#2f7d4a22;color:var(--basil)}.tg.bianca{background:#f3ead8;color:#8a6a3a}.tg.modern{background:#c8341f22;color:var(--tom)}
 .pzt .ln{font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -960,6 +961,8 @@ const TP=[
   tip:'Blanch the greens, then fry them with garlic before topping. Pinch the sausage into small pieces.'},
  {id:'patr',fit:'neo2',n:'Patate e rosmarino',tg:'bianca',col:'#e8d28c',b:[['s:wb',50],['potato',80],['rosem',1],['parm',8],['evoo',5]],a:[],
   tip:'Slice the potatoes paper-thin on a mandoline and pat dry, or they stay raw.'},
+ {id:'pipp',fit:'neo neo2 ny',n:'Pippa',by:'Inspired by George',tg:'modern',col:'#e05a8a',b:[['@red',80],['@mozz',85],['basil',3],['parm',5],['evoo',5]],a:[],
+  tip:'Tear the fior di latte and drain it in a sieve for an hour so the pizza isn\'t soupy.'},
  {id:'nduj',fit:'neo2',n:"'Nduja & hot honey",tg:'modern',col:'#e0a12e',b:[['@red',80],['@mozz',80],['nduja',30]],a:[['s:hh',10],['basil',2]]},
  {id:'pepp',fit:'ny',n:'Pepperoni',tg:'modern',col:'#b3321f',b:[['@red',90],['@mozz',100],['pep',45]],a:[['oregano',.25],['parm',5]],
   tip:'Small, thick-cut pepperoni curls into crispy cups.'},
@@ -1015,7 +1018,7 @@ function topRender(){const box=$('vTop');if(!box||box.hidden)return;
    <div class="tbar">${TP.filter(p=>T.menu[p.id]).map(p=>`<i style="flex:${T.menu[p.id]};background:${p.col}" title="${esc(p.n)}"></i>`).join('')}${diff<0?`<i style="flex:${-diff};background:transparent"></i>`:''}</div></div>
    <div class="tsub" role="tablist">${[['pz','🍕 Pizzas',tot],['sa','🫙 Sauces',nSau],['sh','🛒 Shopping',nShop]].map(([k,n,c])=>`<button type="button" role="tab" data-sub="${k}" class="${T.sub===k?'on':''}" aria-selected="${T.sub===k}">${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
   if(T.sub==='pz'){const fits=p=>p.fit.split(' ').includes(S.style);h+='<div class="tgrid">'+[...TP].sort((a,b)=>fits(b)-fits(a)).map(p=>{const c=T.menu[p.id]||0,op=!!T.open[p.id],names=[...p.b,...p.a].map(([r0])=>{const r=tRes(r0);return r.startsWith('s:')?TS[r.slice(2)].n:TI[r].n}).filter(n=>!/olive oil|sea salt/i.test(n));
-    return`<article class="pz${c?' sel':''}${op?' open':''}" id="pz-${p.id}">${fits(p)?`<span class="rec">⭐ Recommended</span>`:''}<div class="pzt" data-pzo="${p.id}">${tSvg(p)}<div><span class="tg ${p.tg}">${TGN[p.tg]}</span><h3>${esc(p.n)}</h3><div class="ln">${esc(names.join(' · '))}</div></div>
+    return`<article class="pz${c?' sel':''}${op?' open':''}" id="pz-${p.id}">${fits(p)?`<span class="rec">⭐ Recommended</span>`:''}<div class="pzt" data-pzo="${p.id}">${tSvg(p)}<div><span class="tg ${p.tg}">${TGN[p.tg]}</span><h3>${esc(p.n)}</h3>${p.by?`<div class="by">${esc(p.by)}</div>`:''}<div class="ln">${esc(names.join(' · '))}</div></div>
      <div class="qty"><button type="button" class="p" data-q="${p.id}" data-d="1" aria-label="One more ${esc(p.n)}">+</button><b>${c}</b><button type="button" data-q="${p.id}" data-d="-1" aria-label="One less ${esc(p.n)}"${c?'':' disabled style="opacity:.35"'}>−</button></div></div>
      ${op?`<div class="pzd"><div class="ph">🔥 Before the bake</div><ul class="il">${tItems(p.b)}</ul>${p.a.length?`<div class="ph af">✨ After the bake</div><ul class="il">${tItems(p.a)}</ul>`:''}
      ${p.tip?`<button type="button" class="tipb" data-tip="p${p.id}" aria-expanded="false">💡 Tip</button><div class="tipx" id="tip-p${p.id}" hidden>${esc(p.tip)}</div>`:''}</div>`:''}</article>`}).join('')+'</div>'}
