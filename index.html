@@ -247,6 +247,15 @@ header.band::after{height:4px}
 #vSetup .step button{border:2px solid var(--tom);color:var(--tom);font-weight:700;width:52px;height:48px;background:color-mix(in srgb,var(--tom) 12%,var(--bg))}
 #vSetup .step #plus{background:var(--tom);color:#fff}
 #vSetup .step b{color:var(--tom);font-size:34px;min-width:2.2ch}
+.hero{margin:-6px -8px 20px;padding:14px 14px 12px;border-radius:16px;border:2px solid var(--tom);background:linear-gradient(160deg,color-mix(in srgb,var(--tom) 20%,var(--card)),color-mix(in srgb,var(--tom) 6%,var(--card)));box-shadow:0 10px 28px -14px var(--tom)}
+.hero fieldset{margin-bottom:12px}
+.hero .hcount{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.hero .hcount .lab{margin:0;width:auto;white-space:nowrap}
+.hero .step{gap:6px}
+#vSetup .hero .step button{width:44px;height:44px}
+#vSetup .hero .step b{font-size:30px;min-width:1.6ch}
+@media(max-width:360px){.hero .hcount .lab{white-space:normal}}
+.hero #startHint{margin-top:4px}
 #startHint{color:var(--tom);font-weight:700;font-size:15px;margin-top:8px}#startHint.late{color:#e33}
 #vJournal .oven,#vJournal .log{max-width:960px;margin:0 auto 18px}
 /* ---- Bake Day step card: Mark done + timer always visible, long text scrolls inside the card ---- */
@@ -424,11 +433,14 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 
 <main class="wrap view" id="vSetup">
   <form class="panel" id="f" onsubmit="return false">
-    <fieldset><label class="lab" for="bake">🍽️ When do you want to eat?</label><input type="datetime-local" id="bake"><div id="startHint"></div></fieldset>
+    <div class="hero">
+      <fieldset><label class="lab" for="bake">🍽️ When do you want to eat?</label><input type="datetime-local" id="bake"></fieldset>
+      <fieldset class="hcount"><div class="lab">🍕 How many pizzas</div>
+        <div class="step"><button type="button" id="minus" aria-label="Fewer">−</button><b id="count">4</b><button type="button" id="plus" aria-label="More">+</button></div></fieldset>
+      <div id="startHint"></div>
+    </div>
     <fieldset><legend>Style</legend><div class="chips" id="style"></div><p class="hint" id="styleHint"></p></fieldset>
     <fieldset><legend>Pizza size <small id="ballInfo"></small></legend><div class="chips" id="size"></div></fieldset>
-    <fieldset><div class="lab">🍕 How many pizzas</div>
-      <div class="step"><button type="button" id="minus" aria-label="Fewer">−</button><b id="count">4</b><button type="button" id="plus" aria-label="More">+</button></div></fieldset>
     <fieldset><legend>Fermentation</legend><div class="chips" id="method"></div><p class="hint" id="methodHint"></p></fieldset>
     <fieldset><label class="lab" for="hours">How long it sits (mix → bake) <small id="hoursV"></small></label><input type="range" id="hours"><p class="hint" id="hoursHint"></p></fieldset>
     <fieldset><legend>Kitchen today <small id="roomV"></small></legend><div class="chips" id="season"></div></fieldset>
