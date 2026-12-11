@@ -177,6 +177,8 @@ i.dg{font-style:normal;display:inline-block;width:.62em;text-align:center}i.dc{w
 .saved{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;align-items:center}
 .saved .sv{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Work Sans";cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .saved .sv.on{background:var(--basil);border-color:var(--basil);color:#fff}
+.saved .sv.mod{border-color:var(--basil);color:var(--basil)}
+.saved .sv.upd{background:var(--basil);border-color:var(--basil);color:#fff}
 .saved .sv.add{border-style:dashed;color:var(--mute)}
 .saved .ed{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}
 .saved .ed input{flex:1 1 10em;min-height:40px;font:16px "Work Sans";padding:6px 12px;border-radius:12px;border:1.5px solid var(--basil);background:var(--bg);color:var(--ink)}
@@ -927,16 +929,20 @@ const saveSV=()=>{try{localStorage.setItem('pdSaved',JSON.stringify(SV))}catch(e
 const pick=o=>Object.fromEntries(SVK.filter(k=>o[k]!=null).map(k=>[k,o[k]]));
 const same=a=>SVK.every(k=>a[k]==null||String(a[k])===String(S[k]));
 let svEd=null; // null | {mode:'new',name} | {mode:'edit',i}
-function loadPlan(x){Object.assign(S,pick(x));if(!K.ovens.includes(S.oven))S.oven=K.def;cur=0;
+function loadPlan(x,name){Object.assign(S,pick(x));S.svFrom=name||'';if(!K.ovens.includes(S.oven))S.oven=K.def;cur=0;
   chips('style',opts(STY));chips('method',opts(MET));startChips();planOvens();planFlours();planPantry();seasonChips();setRanges();calc()}
 function savedRow(){const el=$('saved');if(!el)return;
   if(svEd){const ed=svEd.mode==='edit';el.innerHTML=`<div class="ed"><input id="svName" maxlength="30" placeholder="Name this dough" value="${esc(ed?SV[svEd.i].n:svEd.name||'')}" enterkeyhint="done">
     <button type="button" class="btn go" data-sv-ok>${ed?'Rename':'Save'}</button>${ed?'<button type="button" class="btn del" data-sv-del>Delete</button>':''}<button type="button" class="btn ghost" data-sv-x>Cancel</button></div>`;
     setTimeout(()=>{const i=$('svName');i&&i.focus()},30);return}
-  el.innerHTML=SV.map((x,i)=>`<button type="button" class="sv${same(x.s)?' on':''}" data-sv="${i}">${esc(x.n)}</button>`).join('')+`<button type="button" class="sv add" data-sv-new>💾 Save${SV.length?'':' this dough'}</button>`}
+  const fi=SV.findIndex(x=>x.n===S.svFrom),chg=fi>=0&&!same(SV[fi].s);
+  el.innerHTML=SV.map((x,i)=>`<button type="button" class="sv${same(x.s)?' on':i===fi?' mod':''}" data-sv="${i}">${esc(x.n)}${i===fi&&chg?' •':''}</button>`).join('')
+    +(chg?`<button type="button" class="sv upd" data-sv-upd>↻ Update “${esc(SV[fi].n)}”</button>`:'')
+    +`<button type="button" class="sv add" data-sv-new>💾 ${chg?'Save as new':SV.length?'Save':'Save this dough'}</button>`}
 function svCommit(){const n=($('svName').value||'').trim();if(!n){$('svName').focus();return}
-  if(svEd.mode==='edit')SV[svEd.i].n=n;
-  else{const j=SV.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());const e={n,s:pick(S)};if(j>=0)SV[j]=e;else SV.push(e)}
+  if(svEd.mode==='edit'){if(S.svFrom===SV[svEd.i].n)S.svFrom=n;SV[svEd.i].n=n}
+  else{const j=SV.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());const e={n,s:pick(S)};if(j>=0)SV[j]=e;else SV.push(e);S.svFrom=n}
+  save();
   saveSV();svEd=null;savedRow()}
 let svHold=null,svLong=false;
 $('saved').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sv]');if(!b)return;svLong=false;clearTimeout(svHold);
@@ -944,10 +950,11 @@ $('saved').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sv
 ['pointerup','pointercancel','pointerleave'].forEach(t=>$('saved').addEventListener(t,()=>clearTimeout(svHold)));
 $('saved').addEventListener('contextmenu',e=>{if(e.target.closest('[data-sv]'))e.preventDefault()});
 $('saved').addEventListener('click',e=>{const t=e.target;
-  if(t.closest('[data-sv]')){if(svLong){svLong=false;return}loadPlan(SV[Number(t.closest('[data-sv]').dataset.sv)].s);return}
+  if(t.closest('[data-sv]')){if(svLong){svLong=false;return}{const x=SV[Number(t.closest('[data-sv]').dataset.sv)];loadPlan(x.s,x.n)}return}
+  if(t.closest('[data-sv-upd]')){const i=SV.findIndex(x=>x.n===S.svFrom);if(i>=0){SV[i].s=pick(S);saveSV();savedRow()}return}
   if(t.closest('[data-sv-new]')){const st=STY[S.style];svEd={mode:'new',name:`${MET[S.method].n.split(' ')[0]} ${st.n.split(' ')[0]}`};savedRow();return}
   if(t.closest('[data-sv-ok]'))return svCommit();
-  if(t.closest('[data-sv-del]')){const b=t.closest('[data-sv-del]');if(b.dataset.arm){SV.splice(svEd.i,1);saveSV();svEd=null;savedRow()}else{b.dataset.arm=1;b.textContent='Sure?'}return}
+  if(t.closest('[data-sv-del]')){const b=t.closest('[data-sv-del]');if(b.dataset.arm){if(SV[svEd.i].n===S.svFrom)S.svFrom='';SV.splice(svEd.i,1);saveSV();svEd=null;savedRow()}else{b.dataset.arm=1;b.textContent='Sure?'}return}
   if(t.closest('[data-sv-x]')){svEd=null;savedRow()}});
 $('saved').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='svName'){e.preventDefault();svCommit()}});
 const logList=()=>{$('logList').innerHTML=LOG.length?LOG.map((x,i)=>`<div class="le"><b>${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</b><span>${esc(x.sum)}<small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></span><button type="button" class="btn ghost" data-reuse="${i}">Reuse plan</button><button type="button" class="btn ghost" data-keep="${i}">⭐ Save as dough</button></div>`).join(''):'<p class="hint">No bakes logged yet.</p>'};
@@ -958,7 +965,7 @@ $('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='P
 document.addEventListener('click',e=>{const b=e.target.closest('[data-keep]');if(!b)return;const x=LOG[Number(b.dataset.keep)];
   loadPlan(x.S);svEd={mode:'new',name:x.sum.split(' · ')[0].slice(0,30)};savedRow();view('plan',true)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
-  S={...DEF,...x,bake:local(tmr),season:autoSeason,startMode:'now'};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
+  S={...DEF,...x,bake:local(tmr),season:autoSeason,startMode:'now',svFrom:''};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
   chips('style',opts(STY));chips('method',opts(MET));startChips();planOvens();planFlours();planPantry();seasonChips();setRanges();calc();view('plan',true)});
 let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
   if(!rArm){b.textContent='Reset?';rArm=setTimeout(()=>{rArm=null;b.textContent='↺'},3000);return}
@@ -1187,8 +1194,11 @@ window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.19';
+const APP_VERSION='2.20';
 const RELEASES=[
+ {v:'2.20',date:'11 Dec 2026',title:'Tweak & keep',notes:[
+  ['↻','Changed a saved dough? Tap Update to keep it'],
+  ['💾','Or save it as a new dough']]},
  {v:'2.19',date:'11 Dec 2026',title:'Safe & sound',notes:[
   ['💾','Back up your kitchen, doughs and log to Files'],
   ['📂','Restore a backup on any phone']]},
