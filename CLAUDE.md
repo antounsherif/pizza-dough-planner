@@ -21,7 +21,7 @@ Owner: Sherif. Pushing to `main` publishes it.
 - Work on `main` only; don't leave changes on side branches.
 
 ## Structure
-- Five tabs: My Kitchen (K, `pdKitchen`; owns oven choice via default oven), Dough Plan (S, `pdPlan`; no oven picker, Kitchen today = Summer/Winter/Proofing box only), Toppings (🍅, view id `toppings`, `#vTop`; T in `pdTop`; pizzas TP / sauces TS / ingredients TI, amounts per 12″ scaled by area, sub-tabs Pizzas, Sauces & oils, Shopping), Bake Day (ticks `pdDone`, timers `pdTimers`), Tips & Log (💡; view id `journal`; oven bake tips + bake log `pdLog`).
+- Five tabs, in this order: My Kitchen, Dough Plan, Bake Day, Toppings, Tips & Log. My Kitchen (K, `pdKitchen`; owns oven choice via default oven), Dough Plan (S, `pdPlan`; no oven picker, Kitchen today = Summer/Winter/Proofing box only), Toppings (🍅, view id `toppings`, `#vTop`; T in `pdTop`; pizzas TP / sauces TS / ingredients TI, amounts per 12″ scaled by area, sub-tabs Pizzas, Sauces & oils, Shopping), Bake Day (ticks `pdDone`, timers `pdTimers`), Tips & Log (💡; view id `journal`; oven bake tips + bake log `pdLog`).
 - Keep Bake Day free of extra sections; anything that isn't the current step goes in Tips & Log.
 - iOS gap fix: `html` height is `calc(100% + env(safe-area-inset-top))`; without it the bottom menu floats one status-bar height above the bottom.
 - App shell: `html` never scrolls, `body` is the scroller (stops iOS shifting the fixed bottom menu). Scroll with `document.body.scrollTo`, not `window.scrollTo`.

@@ -416,7 +416,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
   <ellipse cx="88" cy="96" rx="9" ry="13" transform="rotate(-35 88 96)" fill="#fff" stroke="#1a1411" stroke-width="2.5"/>
   <path d="M86 90L98 50L114 67z" fill="#f5c542" stroke="#1a1411" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 50L114 67" stroke="#c98a3a" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="64" r="3.6" fill="#ce2b37"/><circle cx="105" cy="72" r="3" fill="#ce2b37"/><circle cx="96" cy="74" r="2.6" fill="#ce2b37"/><circle cx="88" cy="88" r="5" fill="#f0c29a" stroke="#1a1411" stroke-width="2"/></g>
   <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Pizzeria da Antoun</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
-  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="toppings"><i>🍅</i>Toppings</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>💡</i>Tips &amp; Log</button></nav>
+  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Kitchen</button><button type="button" data-v="plan"><i>🧮</i>Dough Plan</button><button type="button" data-v="bake"><i>🔥</i>Bake Day<small id="tabStart"></small></button><button type="button" data-v="toppings"><i>🍅</i>Toppings</button><button type="button" data-v="journal"><i>💡</i>Tips &amp; Log</button></nav>
 </header>
 
 <main class="kv view" id="vKitchen" hidden>
@@ -1194,8 +1194,10 @@ window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.20';
+const APP_VERSION='2.21';
 const RELEASES=[
+ {v:'2.21',date:'11 Dec 2026',title:'Bake Day up front',notes:[
+  ['🔥','Bake Day now sits in the middle of the menu, next to Dough Plan']]},
  {v:'2.20',date:'11 Dec 2026',title:'Tweak & keep',notes:[
   ['↻','Changed a saved dough? Tap Update to keep it'],
   ['💾','Or save it as a new dough']]},
