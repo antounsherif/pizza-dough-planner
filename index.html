@@ -214,7 +214,7 @@ header.band::after{height:4px}
 }
 @media(max-width:420px){.sc{grid-template-columns:64px minmax(0,1fr)}.dgw{max-width:none}}
 /* ---- What's new splash ---- */
-.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 80% at 50% 0%,#c8341f 0%,#5a1a10 45%,#0a0807 100%);color:#fff;overflow-y:auto}
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:start center;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 80% at 50% 0%,#c8341f 0%,#5a1a10 45%,#0a0807 100%);color:#fff;overflow-y:auto}
 .splash .sp{width:min(100%,460px);text-align:center}
 .splash .logo{width:96px;margin:0 auto 10px;display:block}
 .splash .ver{display:inline-block;font:700 12px "Work Sans";letter-spacing:.14em;text-transform:uppercase;background:#0004;padding:5px 12px;border-radius:999px}
@@ -233,7 +233,7 @@ header.band::after{height:4px}
 .splash .rel ul{margin:0;padding:0 10px 10px}
 .splash .rel:not([open]){opacity:.85}
 .splash h2{margin-bottom:16px}
-.splash .btn{background:#fff;color:#c8341f;font-size:17px;padding:14px 28px;border-radius:999px;box-shadow:0 12px 30px -12px #000a}
+.splash .btn{margin:0 0 18px;background:#fff;color:#c8341f;font-size:17px;padding:14px 28px;border-radius:999px;box-shadow:0 12px 30px -12px #000a}
 @media(prefers-reduced-motion:no-preference){.splash{animation:spIn .35s ease-out}.splash li{animation:spLi .45s ease-out both}@keyframes spIn{from{opacity:0}}@keyframes spLi{from{opacity:0;transform:translateY(10px)}}}
 .verlink{display:block;margin:4px auto 0;text-align:center;color:var(--mute);font-size:13px;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
 /* no explanatory paragraphs: the UI speaks for itself */
@@ -1173,8 +1173,8 @@ function splash(nOpen){
   const notes=(x,d)=>`<ul>${x.notes.map((n,i)=>`<li style="animation-delay:${d+i*60}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>`;
   const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
   el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(top.v)}</span><h2>${esc(top.title)}</h2>
-    ${RELEASES.map((r,i)=>`<details class="rel"${i<nOpen?' open':''}><summary><b>Version ${esc(r.v)}</b><span>${esc(r.title)}</span><small>${esc(r.date)}</small></summary>${notes(r,120)}</details>`).join('')}
-    <button type="button" class="btn">Let's bake 🍕</button></div>`;
+    <button type="button" class="btn">Let's bake 🍕</button>
+    ${RELEASES.map((r,i)=>`<details class="rel"${i<nOpen?' open':''}><summary><b>Version ${esc(r.v)}</b><span>${esc(r.title)}</span><small>${esc(r.date)}</small></summary>${notes(r,120)}</details>`).join('')}</div>`;
   el.querySelector('.btn').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('.btn').focus({preventScroll:true});
 }
 $('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(1));

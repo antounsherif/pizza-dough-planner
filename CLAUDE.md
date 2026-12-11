@@ -14,6 +14,7 @@ Owner: Sherif. Pushing to `main` publishes it.
 - Bake Day must fit one iPhone screen without scrolling (step card above the bottom tab bar).
 - No permanent bars cluttering the screen.
 - Bake Day (iPhone): prev/next arrows and the See all steps / Add to Calendar / ↺ row are pinned just above the bottom menu and must never move between steps (fixed, using --tabH). Keep that button row on one line.
+- What's new: the "Let's bake" button sits at the top (under the title), never at the bottom, so it's tappable without scrolling.
 - What's new lists every release newest first: unseen versions expanded at the top, older ones collapsed (<details>).
 - Add to Calendar exports two events only: the start (first step, 'Start the dough: …') and 'Take the dough out' (k:'tp', cold method). Button shows for every batch.
 - Any tip that fits a particular step goes on that step as `tip:` (💡 toggle on the card), not in a general list. Tips & Log shows the oven quick reference plus every step tip.
