@@ -128,6 +128,10 @@ body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
 .tmr .btn{background:var(--tom);color:#fff}
 .tmr .btn.on{background:var(--ink);color:var(--bg)}
 .tmr span{font-family:"Alfa Slab One",serif;font-size:22px;white-space:nowrap}
+i.dg{font-style:normal;display:inline-block;width:.62em;text-align:center}i.dc{width:.32em}
+.tmr span[data-tk]{display:inline-block}
+.tmr span.ring{color:var(--tom);animation:ring .5s ease-in-out 8 alternate}
+@keyframes ring{from{transform:scale(1)}to{transform:scale(1.18)}}
 .oven{margin-top:22px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--basil);border-radius:14px;padding:18px 20px}
 .oven h3{margin:0 0 6px}.oven ul{margin:0;padding-left:20px}
 .foot{font-size:13px;color:var(--mute);margin-top:22px;max-width:80ch}
@@ -772,7 +776,7 @@ function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre'
     ${e.tool==='dil'?`<div class="tool"><label>Dissolve <input type="number" id="dilY" min="0.5" step="0.5" value="1"> g yeast in 100 g of the recipe water.</label><output id="dilO"></output></div>`:''}
     ${e.tool==='ball'?`<div class="tool"><label>Dough weighs <input type="number" id="actW" min="50" step="1" placeholder="${Math.round(C.total)}"> g</label><output id="actO"></output></div>`:''}
     </div><div class="sca">
-    ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
+    ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}" style="min-width:${monoW(fmt(e.min*6e4))}em"></span></div>`:''}
     <div class="acts">${e.tip?`<button type="button" class="btn ghost tipb" data-tipb aria-label="Show tip" aria-expanded="false">💡</button>`:''}<button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div></div>
     <button type="button" class="link" id="showAll">See all steps</button>
   </div></article>`}
@@ -797,13 +801,25 @@ function tools(){
 const TM={};let ac=null;try{Object.assign(TM,JSON.parse(localStorage.getItem('pdTimers')||'{}'))}catch(e){}
 const saveTM=()=>{try{localStorage.setItem('pdTimers',JSON.stringify(TM))}catch(e){}};
 const fmt=ms=>{const s=Math.ceil(ms/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;if(hh>=24){const d=Math.floor(hh/24);return `${d} day${d>1?'s':''} ${hh%24} h`}return(hh?hh+':'+pad(mm):mm)+':'+pad(ss)};
-const beep=()=>{if(!ac)return;try{[0,0.35,0.7].forEach(o=>{const os=ac.createOscillator(),gn=ac.createGain();os.frequency.value=880;gn.gain.setValueAtTime(0.2,ac.currentTime+o);gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+o+0.3);os.connect(gn).connect(ac.destination);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+0.3)})}catch(e){}};
+/* fixed-width digits so countdowns never wobble */
+const mono=str=>esc(str).replace(/[\d:]/g,d=>`<i class="dg${d===':'?' dc':''}">${d}</i>`);
+const monoW=str=>(str.match(/\d/g)||[]).length*0.62+(str.match(/:/g)||[]).length*0.32;
+const unlock=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
+addEventListener('pointerdown',unlock,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)try{ac.resume()}catch(e){}});
+/* alarm: three rounds of a bright two-tone ding, about 6 s */
+const beep=()=>{try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+  if(!ac)return;try{ac.resume&&ac.resume();const t0=ac.currentTime+0.05;
+  for(let r=0;r<3;r++)[[988,0],[1319,0.18],[988,0.5],[1319,0.68]].forEach(([f,o])=>{const at=t0+r*2+o,os=ac.createOscillator(),gn=ac.createGain();
+    os.type='triangle';os.frequency.value=f;gn.gain.setValueAtTime(0.0001,at);gn.gain.exponentialRampToValueAtTime(0.9,at+0.02);gn.gain.exponentialRampToValueAtTime(0.0001,at+0.45);
+    os.connect(gn).connect(ac.destination);os.start(at);os.stop(at+0.5)})}catch(e){}};
 function paintTimers(){
   for(const b of document.querySelectorAll('[data-tm]')){const k=b.dataset.tm,t=TM[k],el=document.querySelector(`[data-tk="${k}"]`);
-    if(t&&!t.done){const left=t.end-Date.now();if(left<=0){t.done=true;saveTM();if(left>-5000)beep()}else{el.textContent=fmt(left);b.textContent='Stop';b.classList.add('on');continue}}
-    b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':''}
+    if(t&&!t.done){const left=t.end-Date.now();if(left<=0){t.done=true;t.ring=Date.now();saveTM();if(left>-30*6e4)beep()}else{el.innerHTML=mono(fmt(left));b.textContent='Stop';b.classList.add('on');continue}}
+    b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':'';el.classList.toggle('ring',!!(t&&t.done&&Date.now()-(t.ring||0)<8000))}
 }
-function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
+function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.innerHTML=t?(t.done?'✓':mono(fmt(Math.max(0,t.end-Date.now())))):''}}
 const VMAP={setup:'plan',make:'bake',tips:'journal',log:'journal',top:'toppings',sauces:'toppings',shop:'toppings'};
 function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','toppings','bake','journal'].includes(v))v='plan';const m=v==='bake';
   $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';$('vTop').hidden=v!=='toppings';if(v==='toppings')topRender();document.body.classList.toggle('make',m);document.body.dataset.view=v;
@@ -830,7 +846,7 @@ $('deck').addEventListener('click',e=>{if(swiped){swiped=false;return}
   const rc=$('deck').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width;
   if(x>0.66)go(cur+1);else if(x<0.33)go(cur-1);else{tog(true);$('all').scrollIntoView({block:'nearest'})}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(x){}
+  unlock();
   const k=b.dataset.tm;if(TM[k]&&!TM[k].done)delete TM[k];else TM[k]={end:Date.now()+Number(b.dataset.min)*6e4};saveTM();paintTimers()});
 
 function kChanged(){K.setup=true;if(!K.ovens.length)K.ovens=[K.def||'koda16'];if(!K.flours.length)K.flours=['cpizz'];if(!K.yeasts.length)K.yeasts=['instant'];if(!K.salts.length)K.salts=['sea'];
@@ -871,7 +887,7 @@ function nowPanel(){
   $('now').hidden=!!e&&i===0&&e.t>n&&cur!==0;
   let h;
   if(!e){h=`<span class="tag">All done</span><h3>Buon appetito! 🍕</h3><p>Every step is ticked off. Rate it in Tips &amp; Log.</p>`}
-  else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${rel(e.t-n)}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
+  else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${mono(rel(e.t-n))}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
   else{const late=n-e.t>15*6e4;const nx=EV.slice(i+1).find(x=>!isDone(x.k));
     $('now').dataset.open=i;h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>g(a[1])+' g '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
     ${nx?`<div class="nx">Then: <b>${esc(nx.title)}</b> at ${fT(nx.t)} ${nx.t>n?'('+rel(nx.t-n)+')':''}</div>`:''}`}
@@ -1098,8 +1114,12 @@ window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.16';
+const APP_VERSION='2.17';
 const RELEASES=[
+ {v:'2.17',date:'11 Dec 2026',title:'Ding ding!',notes:[
+  ['🔔','Louder alarm when a timer finishes, even on silent'],
+  ['⏱️','Missed it while away? It rings when you come back'],
+  ['🔢','Countdowns stay still while the numbers tick']]},
  {v:'2.16',date:'11 Dec 2026',title:'Start when you like',notes:[
   ['🥣','Pick when you start: Now or a date and time'],
   ['⏳','Dough time is worked out for you'],
