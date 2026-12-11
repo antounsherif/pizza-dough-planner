@@ -241,14 +241,16 @@ header.band::after{height:4px}
 .now{cursor:pointer}
 .allbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @media(max-width:900px){.mk{display:none}}
-#bake{border:2px solid var(--tom);background:color-mix(in srgb,var(--tom) 16%,var(--bg));font-weight:700;font-size:18px;min-height:52px;-webkit-appearance:none;appearance:none;text-align:left;display:flex;align-items:center;box-shadow:0 6px 18px -10px var(--tom)}
-#bake::-webkit-date-and-time-value{text-align:left}
-#bake::-webkit-calendar-picker-indicator{filter:invert(36%) sepia(80%) saturate(2000%) hue-rotate(350deg);opacity:1;cursor:pointer}
+#bake,#start{border:2px solid var(--tom);background:color-mix(in srgb,var(--tom) 16%,var(--bg));font-weight:700;font-size:18px;min-height:52px;-webkit-appearance:none;appearance:none;text-align:left;display:flex;align-items:center;box-shadow:0 6px 18px -10px var(--tom)}
+#bake::-webkit-date-and-time-value,#start::-webkit-date-and-time-value{text-align:left}
+#bake::-webkit-calendar-picker-indicator,#start::-webkit-calendar-picker-indicator{filter:invert(36%) sepia(80%) saturate(2000%) hue-rotate(350deg);opacity:1;cursor:pointer}
 #vSetup .step button{border:2px solid var(--tom);color:var(--tom);font-weight:700;width:52px;height:48px;background:color-mix(in srgb,var(--tom) 12%,var(--bg))}
 #vSetup .step #plus{background:var(--tom);color:#fff}
 #vSetup .step b{color:var(--tom);font-size:34px;min-width:2.2ch}
 .hero{margin:-6px -8px 20px;padding:14px 14px 12px;border-radius:16px;border:2px solid var(--tom);background:linear-gradient(160deg,color-mix(in srgb,var(--tom) 20%,var(--card)),color-mix(in srgb,var(--tom) 6%,var(--card)));box-shadow:0 10px 28px -14px var(--tom)}
 .hero fieldset{margin-bottom:12px}
+.startAt{margin-top:8px}
+.warns li .btn{margin:8px 6px 0 0;min-height:36px;padding:6px 12px;font-size:14px}
 .hero .hcount{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .hero .hcount .lab{margin:0;width:auto;white-space:nowrap}
 .hero .step{gap:6px}
@@ -435,6 +437,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
   <form class="panel" id="f" onsubmit="return false">
     <div class="hero">
       <fieldset><label class="lab" for="bake">🍽️ When do you want to eat?</label><input type="datetime-local" id="bake"></fieldset>
+      <fieldset><div class="lab">🥣 When do you start?</div><div class="chips" id="startMode"></div><input type="datetime-local" id="start" class="startAt" hidden></fieldset>
       <fieldset class="hcount"><div class="lab">🍕 How many pizzas</div>
         <div class="step"><button type="button" id="minus" aria-label="Fewer">−</button><b id="count">4</b><button type="button" id="plus" aria-label="More">+</button></div></fieldset>
       <div id="startHint"></div>
@@ -442,7 +445,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
     <fieldset><legend>Style</legend><div class="chips" id="style"></div><p class="hint" id="styleHint"></p></fieldset>
     <fieldset><legend>Pizza size <small id="ballInfo"></small></legend><div class="chips" id="size"></div></fieldset>
     <fieldset><legend>Fermentation</legend><div class="chips" id="method"></div><p class="hint" id="methodHint"></p></fieldset>
-    <fieldset><label class="lab" for="hours">How long it sits (mix → bake) <small id="hoursV"></small></label><input type="range" id="hours"><p class="hint" id="hoursHint"></p></fieldset>
+    <fieldset><div class="lab">⏳ Dough time <small id="hoursV"></small></div><p class="hint" id="hoursHint"></p></fieldset>
     <fieldset><legend>Kitchen today <small id="roomV"></small></legend><div class="chips" id="season"></div></fieldset>
     <fieldset><label class="lab" for="flour">Flour <small><button type="button" class="link sm" data-v="kitchen">edit pantry</button></small></label><select id="flour"></select><p class="hint" id="flourHint"></p></fieldset>
     <fieldset id="yeastF"><legend>Yeast</legend><div class="chips" id="yeast"></div></fieldset>
@@ -510,7 +513,7 @@ const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${
 const tmr=new Date();tmr.setDate(tmr.getDate()+2);tmr.setHours(18,0,0,0);
 /* Batch settings (Dough Plan) */
 const mo=new Date().getMonth()+1,autoSeason=(mo>=10||mo<=3)?'summer':'winter'; // southern hemisphere (NZ)
-const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,season:autoSeason,room:20,bake:local(tmr),flour:'cpizz',yeast:'instant',salt:'sea',hyd:60,saltp:3.0,oil:0,sugar:0};
+const DEF={oven:'koda16',style:'neo',size:12,count:4,method:'room',hours:10,startMode:'now',start:'',season:autoSeason,room:20,bake:local(tmr),flour:'cpizz',yeast:'instant',salt:'sea',hyd:60,saltp:3.0,oil:0,sugar:0};
 /* Kitchen settings (My Kitchen): set once, rarely change */
 const KDEF={ovens:['koda16'],def:'koda16',pre:{},summer:22,winter:17,fridge:4,box:'no',boxT:24,knead:'hand',scale:'1',dust:'semo',flours:['cpizz','bread'],yeasts:['instant'],salts:['sea'],setup:false};
 let S={...DEF},K={...KDEF,pre:{}};
@@ -531,7 +534,8 @@ if(!K.yeasts.length)K.yeasts=['instant'];if(!K.salts.length)K.salts=['sea'];
 if(!K.ovens.includes(S.oven))S.oven=K.def;
 if(!K.flours.includes(S.flour))S.flour=K.flours[0];
 const stale=new Date(S.bake).getTime()<Date.now()-12*36e5;
-if(stale){S.bake=local(tmr);S.season=autoSeason}
+if(stale){S.bake=local(tmr);S.season=autoSeason;S.startMode='now'}
+if(!['now','at'].includes(S.startMode))S.startMode='now';
 const seasonT=s=>s==='summer'?K.summer:s==='winter'?K.winter:s==='box'?K.boxT:S.room;
 const applyRoom=()=>{if(!['summer','winter','box'].includes(S.season)||(S.season==='box'&&K.box!=='yes'))S.season=autoSeason;S.room=seasonT(S.season)};
 applyRoom();
@@ -547,9 +551,16 @@ const planPantry=()=>{if(!K.yeasts.includes(S.yeast))S.yeast=K.yeasts[0];if(!K.s
   chips('yeast',Object.entries(YT).filter(([id])=>K.yeasts.includes(id)).map(([id,o])=>({id,n:o.n})));chips('salt',SALT.filter(x=>K.salts.includes(x.id)));
   $('yeastF').hidden=K.yeasts.length<2||S.method==='sourdough';$('saltF').hidden=K.salts.length<2};
 const seasonChips=()=>chips('season',[{id:'summer',n:`☀️ Summer ${K.summer}°C`},{id:'winter',n:`❄️ Winter ${K.winter}°C`},...(K.box==='yes'?[{id:'box',n:`📦 Proofing box ${K.boxT}°C`}]:[])]);
-chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();planPantry();seasonChips();
-const R=['hours','hyd','saltp','oil','sugar'];
-const setRanges=()=>{const m=MET[S.method];S.hours=Math.min(m.max,Math.max(m.min,S.hours));$('hours').min=m.min;$('hours').max=m.max;$('hours').step=S.method==='cold'?6:1;R.forEach(k=>$(k).value=S[k]);$('bake').value=S.bake};
+const startChips=()=>chips('startMode',[{id:'now',n:'⚡ Now'},{id:'at',n:'📅 Pick a time'}]);
+chips('style',opts(STY));chips('method',opts(MET));startChips();planOvens();planFlours();planPantry();seasonChips();
+const R=['hyd','saltp','oil','sugar'];
+const setRanges=()=>{R.forEach(k=>$(k).value=S[k]);$('bake').value=S.bake};
+/* Dough time = eat time − start time (minus any preferment / starter lead) */
+const lead=m=>m==='poolish'?(S.room<=21?16:S.room<=24?12:8):m==='biga'?18:m==='sourdough'?6:0;
+const spanFor=m=>(new Date(S.bake).getTime()-new Date(S.start).getTime())/36e5-lead(m);
+const fits=m=>{const x=spanFor(m);return x>=MET[m].min&&x<=MET[m].max};
+function derive(){if(S.startMode!=='at'||!S.start)S.start=local(new Date());
+  const m=MET[S.method],x=spanFor(S.method);S.want=x;S.hours=Math.min(m.max,Math.max(m.min,x))}
 setRanges();
 
 /* ---------- My Kitchen ---------- */
@@ -602,6 +613,7 @@ const DG={
 /* ---------- maths ---------- */
 const r=T=>2**((T-23)/6.5);
 const g=x=>x>=10?Math.round(x):x>=1?x.toFixed(1):x.toFixed(2);
+const B0=()=>new Date(S.bake).getTime(),hrs=ms=>rel(ms).replace(" 00 min","");
 const fT=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const fD=d=>d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -610,6 +622,7 @@ let lastText='',C={},EV=[],cur=0,BK='';
 
 const merged=()=>({...S,fridge:K.fridge,knead:K.knead,dust:K.dust,});
 function calc(){
+  derive();
   const S=merged();
   const st=STY[S.style],ov=oven(),fl=FL.find(f=>f.id===S.flour),sa=SALT.find(s=>s.id===S.salt),yt=YT[S.yeast],kn=KN[S.knead];
   const h=S.hyd/100,sp=S.saltp/100,op=S.oil/100,sg=S.sugar/100;
@@ -653,7 +666,7 @@ function calc(){
     if(['bread','plain','manit'].includes(S.flour))w.push('AVPN calls for type 00 or 0 soft-wheat flour, W 250–320.');
   }
   const effH=S.hours+(pre?pt:0);
-  if(effH>fl.max)w.push(`${fl.n} is happiest up to ~${fl.max} h. At ${effH} h it may go slack.`);
+  if(effH>fl.max)w.push(`${fl.n} is happiest up to ~${fl.max} h. At ${Math.round(effH)} h it may go slack.`);
   if(S.hyd>fl.hyd)w.push(`${S.hyd}% is high for this flour (comfortable to ~${fl.hyd}%). Expect sticky dough.`);
   if(!st.avpn&&S.style!=='ny'&&S.sugar>0)w.push('Sugar at 400°C+ will scorch the base.');
   if(S.style==='ny'&&ov.max<14)w.push(`The ${ov.n} caps at 12″, so this is a small NY pie. Bake on a low flame.`);
@@ -722,25 +735,31 @@ function calc(){
 
   /* ---------- render ---------- */
   $('ballInfo').textContent=`${ballW} g balls`;$('count').textContent=S.count;
-  $('hoursV').textContent=S.hours+' h';$('roomV').textContent=S.room+'°C';
+  $('hoursV').textContent=hrs(S.hours*36e5);$('start').hidden=S.startMode!=='at';$('start').value=S.start;$('roomV').textContent=S.room+'°C';
   $('kFrom').textContent=`From My Kitchen: ${KN[S.knead].n.toLowerCase()} · fridge ${S.fridge}°C · ${ov.n} preheat ${ov.pre} min.`;
   $('hydV').textContent=S.hyd+'%';$('saltpV').textContent=S.saltp.toFixed(1)+'%';$('oilV').textContent=S.oil+'%';$('sugarV').textContent=S.sugar+'%';
   $('styleHint').textContent=st.h;$('methodHint').textContent=MET[S.method].h;
-  $('hoursHint').textContent=cold?`${bulkH} h bulk, ~${Math.max(S.hours-bulkH-temper,1)} h in the fridge at ${S.fridge}°C, ${temper} h back at room temp.`:pre?`Final dough time, after a ${pt} h ${S.method}.`:'';
+  $('hoursHint').textContent=cold?`${bulkH} h bulk, ~${Math.round(Math.max(S.hours-bulkH-temper,1))} h in the fridge at ${S.fridge}°C, ${temper} h back at room temp.`:pre?`Final dough time, after a ${pt} h ${S.method}.`:'';
   $('flourHint').textContent=fl.t;
   const ok=st.avpn&&!w.some(x=>x.startsWith('AVPN')||x.includes('AVPN'));
   $('badge').textContent=st.avpn?(ok?'Within AVPN rules':'Neapolitan, outside AVPN rules'):'Home style (not AVPN)';$('badge').className='badge'+(ok?'':' off');
-  const st0=ev[0].t;$('startHint').textContent=`⏰ Start mixing ${fD(st0)} · ${fT(st0)}`;$('startHint').classList.toggle('late',st0<new Date());$('startT').textContent=fT(st0);$('startD').textContent=fD(st0);
+  const st0=ev[0].t,mm=MET[S.method],x=S.want,short=x<mm.min,long=x>mm.max,late=!short&&st0<Date.now()-90e3;
+  const alt=['cold','room','biga','poolish','sourdough'].find(id=>id!==S.method&&fits(id)),sw=alt?`<button type="button" class="btn" data-sw="${alt}">Switch to ${esc(MET[alt].n)}</button>`:'';
+  const L0=lead(S.method),tot=x+L0;let tw='';
+  if(tot<=0)tw=`<li>Your start time is after you want to eat.${sw}</li>`;
+  else if(short)tw=`<li>Only ${hrs(tot*36e5)} until you eat. ${esc(mm.n)} needs at least ${mm.min+L0} h. Eat from ${fD(new Date(B0()+(mm.min-x)*36e5))} · ${fT(new Date(B0()+(mm.min-x)*36e5))}, or start earlier.${sw}</li>`;
+  else if(long)tw=`<li>${hrs(tot*36e5)} is longer than ${esc(mm.n)} allows (max ${mm.max+L0} h). Start ${fD(st0)} · ${fT(st0)} instead.${sw}</li>`;
+  $('startHint').textContent=`⏰ Start ${S.startMode==='at'||long?'mixing '+fD(st0)+' · '+fT(st0):'now'}`;$('startHint').classList.toggle('late',late||short);$('startT').textContent=fT(st0);$('startD').textContent=fD(st0);
   const px=18+S.size*2.2,shown=Math.min(S.count,10);
   $('balls').innerHTML=Array.from({length:shown},(_,i)=>`<span class="ball" style="width:${px}px;height:${px}px;animation-delay:${i*40}ms"></span>`).join('')+(S.count>shown?`<span class="more">+${S.count-shown}</span>`:'');
   const tr=x=>`<tr><td><span class="n">${esc(x[0])}</span><span class="d">${esc(x[2])}</span></td><td class="g">${g(x[1])}<small>g</small></td><td class="a">${esc(x[3]||'')}</td></tr>`;
   $('ing').innerHTML='<tr class="hd"><td></td><td>Yours</td><td>AVPN default</td></tr>'+(preRows?`<tr><th colspan="3">${S.method==='poolish'?'Poolish':'Biga'} · the night before</th></tr>${preRows.map(tr).join('')}<tr><th colspan="3">Final dough</th></tr>`:'')+rows.map(tr).join('');
   $('tot').textContent=`${Math.round(total)} g · ${S.count} × ${ballW} g (AVPN ${aBall})`;
-  $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>That start time has already passed. Pick a later eating time or a shorter ferment.</li>':'');
+  $('warns').innerHTML=tw+w.map(x=>`<li>${esc(x)}</li>`).join('')+(late?'<li>That start time has already passed.</li>':'');
   EV=ev;cur=Math.min(cur,ev.length-1);deck(0);
   $('ovenTips').innerHTML=`<h3>${esc(ov.n)} bake tips</h3><ul><li>${esc(fuel)}</li><li>Stone ${st.floor}, dome ${st.dome}. Bake time ${st.time}.</li></ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).flatMap(x=>[].concat(x.tip).map(t=>`<li><b>${esc(x.title)}:</b> ${esc(t)}</li>`)).join('')}</ul>`:''}`;
   $('mkSum').textContent=`${S.count} × ${S.size}″ ${st.n} · ${MET[S.method].n} · ${ov.n}`;
-  lastText=`PIZZERIA DA ANTOUN: ${S.count} × ${S.size}″ ${st.n} (${ov.n})\n${MET[S.method].n}, ${S.hours} h · ${S.hyd}% hydration\n\n`+(preRows?`${S.method.toUpperCase()}:\n`+preRows.map(x=>`- ${x[0]}: ${g(x[1])} g`).join('\n')+'\n\nFINAL DOUGH:\n':'')+rows.map(x=>`- ${x[0]}: ${g(x[1])} g${x[2]?' ('+x[2]+')':''}`).join('\n')+`\nTotal: ${Math.round(total)} g\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}${e.amts.length?' ['+e.amts.map(a=>g(a[1])+' g '+a[0]).join(', ')+']':''}\n   ${e.body}`).join('\n');
+  lastText=`PIZZERIA DA ANTOUN: ${S.count} × ${S.size}″ ${st.n} (${ov.n})\n${MET[S.method].n}, ${hrs(S.hours*36e5)} · ${S.hyd}% hydration\n\n`+(preRows?`${S.method.toUpperCase()}:\n`+preRows.map(x=>`- ${x[0]}: ${g(x[1])} g`).join('\n')+'\n\nFINAL DOUGH:\n':'')+rows.map(x=>`- ${x[0]}: ${g(x[1])} g${x[2]?' ('+x[2]+')':''}`).join('\n')+`\nTotal: ${Math.round(total)} g\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}${e.amts.length?' ['+e.amts.map(a=>g(a[1])+' g '+a[0]).join(', ')+']':''}\n   ${e.body}`).join('\n');
   save();BK=S.bake+'|'+S.method+'|'+S.hours+'|'+S.count;nowPanel();
 }
 
@@ -828,17 +847,20 @@ document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.data
   S[k]=num.includes(k)?Number(t.value):t.value;
   if(k==='oven')sizes();
   if(k==='style'){const st=STY[S.style];Object.assign(S,{hyd:st.hyd,saltp:st.salt,oil:st.oil,sugar:st.sugar});setRanges()}
-  if(k==='method'){S.hours=MET[S.method].def;cur=0;setRanges();planPantry()}
+  if(k==='method'){cur=0;planPantry()}
   if(k==='season'){applyRoom();setRanges()}
   calc()});
 document.addEventListener('input',e=>{const k=e.target.id;if(R.includes(k)){S[k]=Number(e.target.value);calc()}else if(k==='dilY'||k==='actW')tools()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;S.method=b.dataset.sw;cur=0;chips('method',opts(MET));planPantry();calc()});
+let lastMin=new Date().getMinutes();setInterval(()=>{const m=new Date().getMinutes();if(m!==lastMin&&S.startMode!=='at'&&!document.hidden){lastMin=m;calc()}},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.startMode!=='at')calc()});
 $('minus').addEventListener('click',()=>{S.count=Math.max(1,S.count-1);calc()});
 $('plus').addEventListener('click',()=>{S.count=Math.min(30,S.count+1);calc()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy recipe & steps',2000)});
 /* ---------- Bake Day: done ticks, Now card, bake log ---------- */
 let DN={key:'',ks:[]};try{DN=JSON.parse(localStorage.getItem('pdDone')||'null')||DN}catch(e){}
 const isDone=k=>DN.ks.includes(k);
-const setDone=(k,on)=>{DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}};
+const setDone=(k,on)=>{DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);if(on&&S.startMode!=='at'&&EV.length){S.startMode='at';S.start=local(EV[0].t);startChips();save()}try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}};
 const nowIdx=()=>{const n=Date.now();let i=EV.findIndex(e=>e.t<=n&&!isDone(e.k));if(i<0)i=EV.findIndex(e=>e.t>n);return i};
 const rel=ms=>{const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return `${h} h ${pad(m%60)} min`;const d=Math.floor(h/24);return `${d} day${d>1?'s':''}${h%24?' '+h%24+' h':''}`};
 let nowSig='';
@@ -871,8 +893,8 @@ $('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='P
   LOG.unshift({date:fD(new Date(S.bake)),sum:$('mkSum').textContent,stars:star,note:$('logNote').value.trim(),S:{...S}});LOG=LOG.slice(0,30);
   try{localStorage.setItem('pdLog',JSON.stringify(LOG))}catch(e){}star=0;$('logNote').value='';stars();logList();$('logSave').textContent='Saved ✓';setTimeout(()=>$('logSave').textContent='Save to bake log',1800)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
-  S={...DEF,...x,bake:local(tmr),season:autoSeason};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
-  chips('style',opts(STY));chips('method',opts(MET));planOvens();planFlours();planPantry();seasonChips();setRanges();calc();view('plan',true)});
+  S={...DEF,...x,bake:local(tmr),season:autoSeason,startMode:'now'};if(!K.ovens.includes(S.oven))S.oven=K.def;applyRoom();cur=0;
+  chips('style',opts(STY));chips('method',opts(MET));startChips();planOvens();planFlours();planPantry();seasonChips();setRanges();calc();view('plan',true)});
 let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
   if(!rArm){b.textContent='Reset?';rArm=setTimeout(()=>{rArm=null;b.textContent='↺'},3000);return}
   clearTimeout(rArm);rArm=null;b.textContent='↺';DN={key:'',ks:[]};try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}
@@ -1075,8 +1097,12 @@ window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.15';
+const APP_VERSION='2.16';
 const RELEASES=[
+ {v:'2.16',date:'11 Dec 2026',title:'Start when you like',notes:[
+  ['🥣','Pick when you start: Now or a date and time'],
+  ['⏳','Dough time is worked out for you'],
+  ['🔀','Too long or short for your method? Tap to switch']]},
  {v:'2.15',date:'3 Dec 2026',title:'Picked for you',notes:[
   ['⭐','Recommended stickers on pizzas that suit your dough style'],
   ['🫙','Sauces your pizzas need get a sticker too'],
