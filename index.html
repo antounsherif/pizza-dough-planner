@@ -181,7 +181,9 @@ i.dg{font-style:normal;display:inline-block;width:.62em;text-align:center}i.dc{w
 .saved .ed{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}
 .saved .ed input{flex:1 1 10em;min-height:40px;font:16px "Work Sans";padding:6px 12px;border-radius:12px;border:1.5px solid var(--basil);background:var(--bg);color:var(--ink)}
 .saved .ed .btn{min-height:40px;padding:6px 14px}
-.saved .ed .del{background:#c62828;color:#fff}
+.btn.del,.saved .ed .del{background:#c62828;color:#fff}
+.bk{margin-top:18px}.bk .acts{display:flex;flex-wrap:wrap;gap:8px}
+.bkmsg{margin:8px 0 0;font-weight:600;color:var(--basil);min-height:1.4em}.bkmsg.bad{color:#e33}
 .le{border-top:1px dashed var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .le b{color:var(--yeast);letter-spacing:2px}.le span{flex:1;min-width:12em}.le small{display:block;color:var(--mute)}
 @media(max-width:900px){
@@ -500,6 +502,11 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
     <textarea id="logNote" rows="3" placeholder="Notes for next time: rise, texture, char, what you'd change…"></textarea>
     <div class="acts"><button type="button" class="btn go" id="logSave">Save to bake log</button></div>
     <div id="logList"></div>
+  </section>
+  <section class="log bk"><h3>🗄️ Backup</h3>
+    <div class="acts"><button type="button" class="btn go" id="bkSave">💾 Save backup</button><button type="button" class="btn ghost" id="bkLoad">📂 Restore</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <p class="bkmsg" id="bkMsg"></p>
   </section>
 </main>
 
@@ -957,6 +964,31 @@ let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone'
   if(!rArm){b.textContent='Reset?';rArm=setTimeout(()=>{rArm=null;b.textContent='↺'},3000);return}
   clearTimeout(rArm);rArm=null;b.textContent='↺';DN={key:'',ks:[]};try{localStorage.setItem('pdDone',JSON.stringify(DN))}catch(e){}
   cur=0;deck(0);nowSig='';nowPanel()});
+/* ---------- Backup & restore: kitchen, plan, saved doughs, log, toppings, theme ---------- */
+const BKK=['pdKitchen','pdPlan','pdSaved','pdLog','pdTop','pdTheme'];
+const bkMsg=(t,bad)=>{$('bkMsg').textContent=t;$('bkMsg').classList.toggle('bad',!!bad)};
+$('bkSave').addEventListener('click',async()=>{
+  const data={app:'pizzeria-da-antoun',v:APP_VERSION,saved:new Date().toISOString(),data:{}};
+  for(const k of BKK){const v=localStorage.getItem(k);if(v!=null)data.data[k]=v}
+  const d=new Date(),name=`pizzeria-backup-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  const text=JSON.stringify(data,null,1),file=new File([text],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Pizzeria da Antoun backup'});bkMsg('Backup saved ✓');return}}
+  catch(e){if(e&&e.name==='AbortError'){bkMsg('');return}}
+  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);bkMsg('Backup saved ✓')});
+let bkPend=null;
+$('bkLoad').addEventListener('click',()=>{const b=$('bkLoad');
+  if(bkPend){for(const k of BKK){if(k in bkPend)localStorage.setItem(k,bkPend[k]);else localStorage.removeItem(k)}
+    localStorage.removeItem('pdDone');localStorage.removeItem('pdTimers');location.reload();return}
+  $('bkFile').value='';$('bkFile').click()});
+$('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='pizzeria-da-antoun'||!j.data)throw 0;
+    for(const k of Object.keys(j.data))if(!BKK.includes(k)||typeof j.data[k]!=='string')throw 0;
+    for(const k of Object.keys(j.data))if(k!=='pdTheme')JSON.parse(j.data[k]);
+    bkPend=j.data;const sv=j.data.pdSaved?JSON.parse(j.data.pdSaved).length:0,lg=j.data.pdLog?JSON.parse(j.data.pdLog).length:0;
+    bkMsg(`Backup from ${new Date(j.saved).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})}: ${sv} saved dough${sv===1?'':'s'}, ${lg} logged bake${lg===1?'':'s'}`);
+    const b=$('bkLoad');b.textContent='Replace everything?';b.className='btn del';
+    setTimeout(()=>{if(bkPend){bkPend=null;b.textContent='📂 Restore';b.className='btn ghost';bkMsg('')}},10000)}
+  catch(e){bkPend=null;bkMsg("That file isn't a Pizzeria backup",1)}});
 /* ---------- Calendar export (.ics with an alert on every step) ---------- */
 function ics(){
   const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
@@ -1155,8 +1187,11 @@ window.__top={T,TP,TS,tNeeds,tListText};
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (2.0 → 2.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='2.18';
+const APP_VERSION='2.19';
 const RELEASES=[
+ {v:'2.19',date:'11 Dec 2026',title:'Safe & sound',notes:[
+  ['💾','Back up your kitchen, doughs and log to Files'],
+  ['📂','Restore a backup on any phone']]},
  {v:'2.18',date:'11 Dec 2026',title:'Your house doughs',notes:[
   ['💾','Save a dough plan and load it with one tap'],
   ['✋','Long-press a saved dough to rename or delete it'],
